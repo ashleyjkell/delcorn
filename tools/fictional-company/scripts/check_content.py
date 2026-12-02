@@ -65,6 +65,8 @@ def main():
     if files:
         items = []
         for p in files:
+            if p.resolve().parent.name in ("facts", "scenarios") or p.name in ("facts.json", "scenarios.json"):
+                continue  # facts and scenarios are always loaded and checked; nothing item-level to do
             for it in load_json(p):
                 it["_src"] = p.name
                 items.append(it)

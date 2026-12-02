@@ -278,7 +278,7 @@ const rel = v => { const d = new Date(String(v).slice(0,10)), now = new Date(Str
 const ICON = {
   docx:['#185abd','W'], pptx:['#c43e1c','P'], xlsx:['#107c41','X'], pdf:['#d13438','PDF'], email:['#0f6cbd','✉'], chat:['#5b5fc7','T'],
   csv:['#107c41','CSV'], sqlite:['#5c2d91','DB'], folder:['#e8a33d',''], image:['#8764b8','IMG'], scan:['#d13438','PDF'],
-  meeting:['#c239b3','CAL'], vtt:['#5b5fc7','VTT']};
+  meeting:['#c239b3','CAL'], vtt:['#5b5fc7','VTT'], page:['#038387','SP'], html:['#038387','SP']};
 const isComms = x => x.type==='email' || x.type==='chat' || x.type==='meeting';
 const asOf = String(D.company.as_of || new Date().toISOString()).slice(0,10);
 const hhmm = v => String(v||'').slice(11,16);
@@ -498,7 +498,7 @@ function viewMail(tab, box){
   const folders = kind==='email' && boxes.length ? `<div class="tabs" style="margin-top:-6px">` +
     [['', 'Inbox'], ...boxes.map(b=>[b, b])].map(([k,l])=>`<button class="${k===box?'on':''}" onclick="location.hash='#/mail/${encodeURIComponent(k)}'">${k?'📥':'✉️'} ${esc(l)} (${D.items.filter(i=>i.type==='email'&&(i.mailbox||'')===k).length})</button>`).join('') + `</div>` : '';
   $('#main').innerHTML = mailTabs(kind) + folders + `
-   <div class="mailui"><div class="mlist">${list.map((m,i)=>`<div class="mitem" data-id="${m.id}"><b>${esc(m.author||'')}</b><div class="s">${esc(m.title)}</div><small>${rel(m.modified)} · ${esc(m.summary||'')}</small></div>`).join('') || '<div class="empty">Nothing here.</div>'}</div><div class="mread" id="mread"><div class="empty">Select an item to read</div></div></div>`;
+   <div class="mailui"><div class="mlist">${list.map((m,i)=>`<div class="mitem" data-id="${m.id}"><b>${esc(m.author||'')}</b><div class="s">${esc(m.title)}</div><small>${rel(m.modified)} · ${esc(m.snippet||m.summary||'')}</small></div>`).join('') || '<div class="empty">Nothing here.</div>'}</div><div class="mread" id="mread"><div class="empty">Select an item to read</div></div></div>`;
   const open = id => { document.querySelectorAll('.mitem').forEach(e=>e.classList.toggle('on', e.dataset.id===id)); $('#mread').innerHTML = items[id].preview + `<div style="padding:10px 26px"><a href="${esc(items[id].path)}">Open source folder / file</a></div>`; };
   document.querySelectorAll('.mitem').forEach(e => e.onclick = () => open(e.dataset.id));
   if (list[0]) open(list[0].id);

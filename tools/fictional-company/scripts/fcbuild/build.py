@@ -15,6 +15,7 @@ from .docx_r import render_docx
 from .image_r import image_ext, render_image, render_scan
 from .mail_r import render_chat, render_email_thread, thread_folder_name
 from . import meet_r
+from .page_r import page_name, render_page
 from .pdf_r import render_pdf
 from .pnp import lib_url, list_columns, write_pnp
 from .pptx_r import render_pptx
@@ -22,14 +23,22 @@ from .preview import preview
 from .welcome import welcome_items
 from .xlsx_r import render_xlsx
 
-EXT = {"docx": ".docx", "pptx": ".pptx", "xlsx": ".xlsx", "pdf": ".pdf"}
+EXT = {"docx": ".docx", "pptx": ".pptx", "xlsx": ".xlsx", "pdf": ".pdf", "page": ".html"}
 RENDER = {"docx": render_docx, "pptx": render_pptx, "xlsx": render_xlsx, "pdf": render_pdf,
-          "scan": render_scan, "image": render_image}
+          "scan": render_scan, "image": render_image, "page": render_page}
+DOC_TYPES = ("docx", "pptx", "xlsx", "pdf", "scan", "image", "page")  # what counts as a "document" in reports
+PAGES_LIB = "Site Pages"
 COMMS = ("email", "chat", "meeting")
 
 
 def ext_for(it):
     return EXT.get(it["type"]) or image_ext(it)
+
+
+def _seg(x):
+    """One SharePoint-safe folder name: no illegal characters, no trailing dot/space, not a reserved name."""
+    x = safe_filename(x)
+    return x + " (files)" if x.lower() in ("forms", "_vti_", "con", "aux", "prn", "nul") else x
 TABLE_EMBED_ROWS = 1000
 
 
@@ -316,13 +325,17 @@ def build(workspace, make_zip=True):
 
     items = expand_series(items, ctx)
     validate(company, items, facts, scenarios, tables)
-    rn = company.get("real_company")
-    if rn:
-        blob = json.dumps([items, facts, scenarios, {k: v for k, v in company.items() if k != "real_company"}],
-                          ensure_ascii=False, default=str)
-        hits = re.findall(rf".{{0,40}}\b{re.escape(rn)}\b.{{0,40}}", blob, re.I)
-        for h in hits[:10]:
-            warn(f"real company name appears in content: …{h}...")
+    real = [n for n in [company.get("real_company"), *company.get("real_company_aliases", [])] if n]
+    if real:  # whole words, plus the squashed form that turns up in domains (realname.co.uk)
+        pat = re.compile("|".join([rf"\b{re.escape(n)}\b" for n in real] +
+                                  [re.escape(re.sub(r"[^a-z0-9]", "", n.lower())) for n in real]), re.I)
+        blob = json.dumps([items, facts, scenarios, _public(company)], ensure_ascii=False, default=str)
+        for m in list(pat.finditer(blob))[:10]:
+            warn(f"real company name appears in content: …{blob[max(0, m.start() - 40):m.end() + 40]}...")
+        if brief_md and pat.search(brief_md):
+            warn("research/brief.md names the real company, so it is not published. Keep source research in "
+                 "research/private/ and write research/brief.md about the fictional twin")
+            brief_md = ""
 
     # ---- sites ----
     sites = []
@@ -344,6 +357,7 @@ def build(workspace, make_zip=True):
 
     print(f"Rendering {len(items)} items...")
     used = set()
+    ctx.messy_log = []
     for it in items:
         ctx.items[it["id"]] = it
     order = [i for i in items if i["type"] in RENDER] + [i for i in items if i["type"] in COMMS]
@@ -355,11 +369,19 @@ def build(workspace, make_zip=True):
                 if not s:
                     warn(f"{it['id']}: unknown site; skipped")
                     continue
-                lib = it.get("library") or (s["libraries"][0]["title"] if s["libraries"] else "Documents")
-                if lib not in [l["title"] for l in s["libraries"]]:
-                    s["libraries"].append({"title": lib, "url": lib_url(lib), "description": ""})
+                if t == "page":
+                    lib, folder = PAGES_LIB, ""
+                    it.setdefault("category", "News" if it.get("news") else "Page")
+                    it["filename"] = page_name(it, ctx)
+                    if lib not in [l["title"] for l in s["libraries"]]:
+                        s["libraries"].append({"title": lib, "url": "SitePages", "pages": True,
+                                               "description": "Site pages and news posts"})
+                else:
+                    lib = it.get("library") or (s["libraries"][0]["title"] if s["libraries"] else "Documents")
+                    if lib not in [l["title"] for l in s["libraries"]]:
+                        s["libraries"].append({"title": lib, "url": lib_url(lib), "description": ""})
+                    folder = "/".join(_seg(x) for x in ctx.fill(it.get("folder") or "").split("/") if x.strip())
                 it["library"] = lib
-                folder = (it.get("folder") or "").strip("/")
                 it["folder"] = folder
                 fname = safe_filename(it.get("filename") or ctx.fill(it["title"]))
                 ext = ext_for(it)
@@ -432,6 +454,7 @@ def build(workspace, make_zip=True):
     print("Trainer & learner packs...")
     _trainer_materials(root, ctx, facts, scenarios, brief_md, tables)
     _triage_key(root, ctx, items)
+    _messy_key(root, ctx)
 
     # ---- PnP ----
     print("M365 provisioning script...")
@@ -442,9 +465,25 @@ def build(workspace, make_zip=True):
         if m["sharepoint_list"]:
             site_key = m["site"] if m["site"] in site_by else next((s["key"] for s in sites if s["hub"]), sites[0]["key"])
             lists.append({"site_alias": site_by[site_key]["alias"], "title": m["list_title"], "url": "Lists/" + lib_url(m["list_title"]),
-                          "csv": f"{m['name']}.csv", "columns": list_columns(m)})
+                          "csv": f"{m['name']}.csv", "columns": list_columns(m, conn)})
     prefix = company.get("site_prefix", re.sub(r"[^A-Z]", "", company["fictional_name"].upper())[:4] or "FC")
-    write_pnp(sites, lists, root / "M365 Provisioning", company, prefix)
+    pages, file_meta = [], []
+    for it in items:
+        if not it.get("out_path") or it["type"] not in DOC_TYPES or it.get("site") not in site_by:
+            continue
+        if it["type"] == "page":
+            pages.append({"site_alias": site_by[it["site"]]["alias"], "name": Path(it["out_path"]).stem, "title": ctx.fill(it["title"]),
+                          "news": bool(it.get("news")), "file": "../" + Path(it["out_path"]).relative_to(root).as_posix()})
+            continue
+        owner = ctx.people.get(it.get("owner") or it.get("author"), {})
+        file_meta.append({"Path": Path(it["out_path"]).relative_to(root / "SharePoint").as_posix(),
+                          "Title": ctx.fill(it.get("title", ""))[:255],
+                          "Category": ctx.fill(it.get("doc_type_label") or it.get("category") or "")[:255],
+                          "Classification": it.get("classification", "Internal"), "Owner": owner.get("name", ""),
+                          "ReviewDate": str(it.get("review_date") or "")[:10],
+                          "Summary": re.sub(r"\s+", " ", ctx.fill(it.get("summary", "")).replace("**", ""))[:1000]})
+    write_pnp(sites, lists, root / "M365 Provisioning", company, prefix, pages, file_meta)
+    _agent_kits(root, ctx, scenarios, facts, sites, site_by, tables, prefix)
 
     # ---- dashboard ----
     print("Dashboard...")
@@ -457,7 +496,14 @@ def build(workspace, make_zip=True):
         if it.get("out_path"):
             counts[it["type"]] = counts.get(it["type"], 0) + 1
     nfiles = sum(1 for _ in root.rglob("*") if _.is_file())
-    report = [f"Pack: {pack_name}", f"Files on disk: {nfiles}", f"Content items: {counts}",
+    ndocs = sum(v for k, v in counts.items() if k in DOC_TYPES)
+    by_site = {}
+    for it in items:
+        if it.get("out_path") and it["type"] in DOC_TYPES:
+            by_site[it.get("site")] = by_site.get(it.get("site"), 0) + 1
+    report = [f"Pack: {pack_name}", f"Files on disk: {nfiles}",
+              f"Documents in SharePoint: {ndocs} (Office, PDF, scans, images, pages; incl. comms/meeting copies)",
+              f"Documents per site: {by_site}", f"Content items: {counts}",
               f"Tables: {[(m['name'], m['row_count']) for m in tmeta]}", f"Facts: {len(facts)}  Scenarios: {len(scenarios)}",
               f"Warnings ({len(common.WARNINGS)}):"] + [f"  - {w}" for w in common.WARNINGS]
     (ws / "build" / "build_report.txt").write_text("\n".join(report), encoding="utf-8")
@@ -468,6 +514,11 @@ def build(workspace, make_zip=True):
     print("\n".join(report))
     print(f"Done in {time.time() - t0:.1f}s" + (f" -> {zip_path}" if zip_path else ""))
     return root, zip_path
+
+
+def _public(company):
+    """company.json minus the private fields that must never be rendered."""
+    return {k: v for k, v in company.items() if k not in ("real_company", "real_company_aliases")}
 
 
 def mailbox_name(company, address):
@@ -493,6 +544,70 @@ def _triage_key(root, ctx, items):
             "name": "Triage Key", "columns": ["ID", "Mailbox", "Received", "From", "Subject", "Category", "Priority",
                                              "Route to", "Expected action", "Respond within", "Flags", "Notes"],
             "rows": rows}]}, ctx, root / "Trainer Pack" / "Inbox Triage Key.xlsx")
+
+
+def _messy_key(root, ctx):
+    """Ground truth for data clean-up exercises: every problem planted by a sheet's "messy" option."""
+    if ctx.messy_log:
+        render_xlsx({"id": "messykey", "title": "Messy Data Key", "sheets": [{
+            "name": "Planted issues", "columns": ["Item", "File", "Sheet", "Excel row", "Column", "Original value",
+                                                  "Value in file", "Problem"],
+            "rows": [[str(x) if x is not None else "" for x in r] for r in ctx.messy_log]}]},
+            ctx, root / "Trainer Pack" / "Messy Data Key.xlsx")
+
+
+def _agent_kits(root, ctx, scenarios, facts, sites, site_by, tables, prefix):
+    """Learner Pack/Prompt Library.xlsx and Trainer Pack/Agent Build Kits.docx (Copilot Studio / SharePoint agents)."""
+    rows = [[s["id"], s["title"], s.get("level", ""), s.get("module", ""),
+             ctx.person_label(s["persona"]) if s.get("persona") else "", ctx.fill(p)]
+            for s in scenarios for p in s.get("sample_prompts", [])]
+    if rows:
+        render_xlsx({"id": "prompts", "title": "Prompt Library", "sheets": [
+            {"name": "Prompts", "columns": ["Scenario", "Title", "Level", "Module", "Persona", "Prompt"], "rows": rows},
+            {"name": "README", "text": [
+                "Starter prompts for every scenario. Copy one into Microsoft 365 Copilot Chat, then improve it:",
+                "Goal - what you want; Context - who you are and why; Source - which file, site or email to use "
+                "(type / to reference a file); Expectations - format, length, tone.",
+                "Everything here is fictional training data."]}]}, ctx, root / "Learner Pack" / "Prompt Library.xlsx")
+    fact_by = {f["id"]: f for f in facts}
+
+    def where(src):
+        it = ctx.items.get(src)
+        if it and it.get("site") in site_by:
+            s = site_by[it["site"]]
+            lib = next((l for l in s["libraries"] if l["title"] == it.get("library")), None)
+            url = f"https://<tenant>.sharepoint.com/sites/{prefix}-{s['alias']}" + (f"/{lib['url']}" if lib else "")
+            return f"{it.get('filename') or it.get('title')} - {s['title']} > {it.get('library', '')} ({url})"
+        if src in tables:
+            m = tables[src]
+            return f"[data] {m['title']} - Databases/csv/{src}.csv" + (" (also a SharePoint list)" if m.get("sharepoint_list") else "")
+        return src
+
+    blocks = [{"p": "One kit per agent-building scenario: paste the name, description and instructions into Copilot Studio "
+                    "(or a SharePoint agent), add the knowledge sources, then run the test questions and compare with the "
+                    "expected answers. Replace <tenant> with your tenant name; site URLs assume the default prefix "
+                    f"**{prefix}**."}]
+    n = 0
+    for s in scenarios:
+        if not s.get("agent_instructions"):
+            continue
+        n += 1
+        blocks += [{"h1": f"{s['id']}: {s['title']}"},
+                   {"kv": [["Agent name", s.get("agent_name") or s["title"]], ["Description", ctx.fill(s.get("goal", ""))],
+                           ["Level", s.get("level", "")], ["Persona", ctx.person_label(s["persona"]) if s.get("persona") else "-"]]},
+                   {"h3": "Instructions"}, {"callout": ctx.fill(s["agent_instructions"])}]
+        if s.get("data_sources"):
+            blocks += [{"h3": "Knowledge sources"}, {"bullets": [where(d) for d in s["data_sources"]]}]
+        if s.get("sample_prompts"):
+            blocks += [{"h3": "Suggested prompts (conversation starters)"}, {"bullets": [ctx.fill(p) for p in s["sample_prompts"][:6]]}]
+        qs = [fact_by[f] for f in s.get("fact_ids", []) if f in fact_by]
+        if qs:
+            blocks += [{"h3": "Test questions and expected answers"},
+                       {"table": {"columns": ["Question", "Expected answer"], "rows": [[f["question"], str(f.get("answer", ""))] for f in qs]}}]
+        blocks.append({"pagebreak": True})
+    if n:
+        render_docx({"title": "Agent Build Kits", "category": "Trainer Guide", "classification": "Confidential",
+                     "doc_control": False, "blocks": blocks}, ctx, root / "Trainer Pack" / "Agent Build Kits.docx")
 
 
 def _trainer_materials(root, ctx, facts, scenarios, brief_md, tables):
@@ -559,7 +674,7 @@ def _trainer_materials(root, ctx, facts, scenarios, brief_md, tables):
                  "doc_control": False, "blocks": pb}, ctx, tdir / "Personas.docx")
     if brief_md:
         (tdir / "Research Brief.md").write_text(brief_md, encoding="utf-8")
-    public = {k: v for k, v in ctx.company.items() if k != "real_company"}
+    public = _public(ctx.company)
     (tdir / "company.json").write_text(json.dumps(public, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
@@ -607,7 +722,8 @@ def _dashboard(root, ctx, items, sites, tmeta, conn, facts, scenarios, brief_md,
             "status": it.get("status", ""), "classification": it.get("classification", "Internal"),
             "category": it.get("category", ""), "tags": it.get("tags", []), "summary": ctx.fill(it.get("summary", "")),
             "review_date": it.get("review_date", ""), "preview": pv, "text": text,
-            "mailbox": mailbox_name(ctx.company, it["mailbox"]) if it.get("mailbox") else ""})
+            "mailbox": mailbox_name(ctx.company, it["mailbox"]) if it.get("mailbox") else "",
+            "snippet": re.sub(r"\s+", " ", ctx.fill(it["messages"][0]["body"]).replace("**", ""))[:140] if it["type"] == "email" else ""})
         key = (it.get("site"), it.get("library"))
         lib_counts[key] = lib_counts.get(key, 0) + 1
     dsites = []
@@ -623,7 +739,7 @@ def _dashboard(root, ctx, items, sites, tmeta, conn, facts, scenarios, brief_md,
                        | {"site": m["site"], "rows": [list(r) for r in cur.fetchall()]})
     b = ctx.brand
     data = {
-        "company": ctx.fill_deep({k: v for k, v in ctx.company.items() if k not in ("people", "brand", "real_company")}),
+        "company": ctx.fill_deep({k: v for k, v in _public(ctx.company).items() if k not in ("people", "brand")}),
         "brand": {**{k: b.get(k) for k in ("primary", "secondary", "accent", "dark", "light", "font_heading", "font_body")},
                   "logo_svg": assets["logo_svg"], "logo_white_svg": assets["logo_white_svg"],
                   "emblem_svg": assets["logo_emblem_svg"], "emblem_white_svg": assets["logo_white_emblem_svg"]},

@@ -1,8 +1,14 @@
-"""Generate a PnP.PowerShell provisioning script that recreates the pack in a Microsoft 365 tenant."""
+"""Generate the PnP.PowerShell scripts that provision, check, secure and remove a pack in a Microsoft 365 tenant."""
+import csv
 import re
 from pathlib import Path
 
-from .common import slugify
+PS_DIR = Path(__file__).parent / "ps"
+SCRIPTS = ("Provision-SharePoint.ps1", "Remove-Company.ps1", "Test-Company.ps1", "Set-Access.ps1")
+# built-in list fields a custom column must not reuse as its internal name
+RESERVED = {"title", "id", "created", "modified", "author", "editor", "attachments", "contenttype", "contenttypeid",
+            "order", "guid", "version", "path", "name", "type", "edit", "linktitle", "docicon", "fileref", "fileleafref",
+            "uniqueid", "scopeid", "owshiddenversion", "workflowversion", "itemchildcount", "folderchildcount"}
 
 
 def _ps(s):
@@ -14,345 +20,173 @@ def internal_name(col):
     n = "".join(p[:1].upper() + p[1:] for p in parts if p)
     if not n or not n[0].isalpha():
         n = "F" + n
+    if n.lower() in RESERVED:
+        n += "Value"
     return n[:32]
 
 
-def write_pnp(sites, lists, out_dir, company, prefix):
-    """sites: [{key, title, alias, folder, description, libraries:[{title, url}] , hub:bool}]
-    lists: [{site_alias, title, url, csv, columns:[(name, internal, type)], rows}]"""
+def display_name(col):
+    """learner_id -> Learner ID, est_value_gbp -> Est value (£)"""
+    words = [w for w in re.split(r"[_\s]+", col) if w]
+    gbp = bool(words) and words[-1].lower() == "gbp"
+    if gbp:
+        words = words[:-1]
+    words = [w.upper() if w.lower() in ("id", "uprn", "sla", "nps", "rag", "vat", "epa", "kpi", "it", "hr", "uk", "otj")
+             else w for w in words]
+    s = " ".join(words)
+    s = s[:1].upper() + s[1:]
+    return (s + " (£)") if gbp else s or col
+
+
+def write_pnp(sites, lists, out_dir, company, prefix, pages=(), file_meta=()):
+    """sites: [{key, title, alias, folder, description, libraries:[{title, url, description}], hub}]
+    lists: [{site_alias, title, url, csv, columns:[(name, display, internal, type)]}]
+    pages: [{site_alias, name, title, news, file}]   file relative to out_dir
+    file_meta: [{Path, Title, Category, Classification, Owner, ReviewDate, Summary}]  Path relative to SharePoint/"""
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     site_ps = []
     for s in sites:
-        libs = ", ".join("@{Title=%s; Url=%s}" % (_ps(l["title"]), _ps(l["url"])) for l in s["libraries"])
+        libs = ", ".join("@{Title=%s; Url=%s; Description=%s}" % (_ps(l["title"]), _ps(l["url"]), _ps(l.get("description", "")[:250]))
+                         for l in s["libraries"] if not l.get("pages"))
         site_ps.append("    @{Key=%s; Title=%s; Alias=%s; Folder=%s; Description=%s; IsHub=$%s; Libraries=@(%s)}" % (
             _ps(s["key"]), _ps(s["title"]), _ps(s["alias"]), _ps(s["folder"]), _ps(s.get("description", "")[:240]),
             "true" if s.get("hub") else "false", libs))
     list_ps = []
     for l in lists:
-        cols = ", ".join("@{Name=%s; Internal=%s; Type=%s}" % (_ps(c[0]), _ps(c[1]), _ps(c[2])) for c in l["columns"])
+        cols = ", ".join("@{Name=%s; Display=%s; Internal=%s; Type=%s}" % tuple(_ps(x) for x in c) for c in l["columns"])
         list_ps.append("    @{Site=%s; Title=%s; Url=%s; Csv=%s; Columns=@(%s)}" % (
             _ps(l["site_alias"]), _ps(l["title"]), _ps(l["url"]), _ps(l["csv"]), cols))
+    page_ps = ["    @{Site=%s; Name=%s; Title=%s; News=$%s; File=%s}" % (
+        _ps(p["site_alias"]), _ps(p["name"]), _ps(p["title"]), "true" if p.get("news") else "false", _ps(p["file"])) for p in pages]
+    subs = {"__NAME__": company["fictional_name"].replace("'", "''"), "__PREFIX__": prefix,
+            "__SITES__": "\n".join(site_ps), "__LISTS__": "\n".join(list_ps), "__PAGES__": "\n".join(page_ps)}
+    for name in SCRIPTS:
+        text = (PS_DIR / name).read_text(encoding="utf-8")
+        for k, v in subs.items():
+            text = text.replace(k, v)
+        (out / name).write_text(text, encoding="utf-8-sig")
+    if file_meta:
+        with open(out / "file-metadata.csv", "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=["Path", "Title", "Category", "Classification", "Owner", "ReviewDate", "Summary"])
+            w.writeheader()
+            w.writerows(file_meta)
+    (out / "README.md").write_text(_readme(sites, lists, pages, company, prefix), encoding="utf-8")
+    return out / "Provision-SharePoint.ps1"
 
-    script = f"""<#
-.SYNOPSIS
-  Provisions the {company['fictional_name']} fictional training tenant content into SharePoint Online.
 
-.DESCRIPTION
-  Creates one communication site per department (plus the intranet hub), registers the hub,
-  creates document libraries, uploads every file from the SharePoint folder of this pack
-  (preserving folders), and creates SharePoint lists from the CSV datasets.
+def _readme(sites, lists, pages, company, prefix):
+    name = company["fictional_name"]
+    rows = "\n".join(f"| `{s['key']}` | {s['title']}{' (hub)' if s.get('hub') else ''} | /sites/{prefix}-{s['alias']} | "
+                     f"{', '.join(l['title'] for l in s['libraries'] if not l.get('pages'))} |" for s in sites)
+    return f"""# Putting {name} into Microsoft 365
 
-  Re-runnable: existing sites, libraries, lists and files are reused/overwritten.
-  ALL CONTENT IS FICTIONAL TRAINING DATA.
+Everything in this pack is **fictional** training data. Use a training or developer tenant, not a production tenant.
+The full step-by-step guide (including a small smoke-test company to try first) is in the skill repo:
+`references/tenant-guide.md`.
 
-.REQUIREMENTS
-  * PowerShell 7.4+  and  Install-Module PnP.PowerShell -Scope CurrentUser
-  * An Entra ID app registration for PnP interactive login (one-off, see README.md):
-      Register-PnPEntraIDAppForInteractiveLogin -ApplicationName "PnP Training Provisioning" -Tenant <tenant>.onmicrosoft.com
-  * SharePoint Administrator rights (to create sites).
+| Script | What it does |
+|---|---|
+| `Provision-SharePoint.ps1` | Creates the sites, hub, libraries, files, pages, lists and learner access. `-Plan` shows what it would do. Safe to re-run. |
+| `Test-Company.ps1` | Read-only check that every library, list and page arrived. |
+| `Set-Access.ps1` | Limits a site, library, folder, file or page to named groups or users (or resets it). |
+| `Remove-Company.ps1` | Deletes this company's sites only. `-Plan` to preview, `-Purge` to free the URLs. |
 
-.EXAMPLE
-  ./Provision-SharePoint.ps1 -TenantName contoso -ClientId 00000000-0000-0000-0000-000000000000
-
-.EXAMPLE
-  # Several fictional companies in one tenant: give each its own learner group
-  ./Provision-SharePoint.ps1 -TenantName contoso -ClientId <id> -LearnerGroup "{company['fictional_name']} Learners"
-#>
-param(
-    [Parameter(Mandatory)] [string]$TenantName,
-    [Parameter(Mandatory)] [string]$ClientId,
-    [string]$SitePrefix = {_ps(prefix)},
-    [string]$OwnerEmail,
-    [int]$MaxListRows = 300,
-    [switch]$SkipFiles,
-    [switch]$SkipLists,
-    [string[]]$OnlySites,
-    # Entra security group (display name or object id) granted access to every site; created if missing
-    [string]$LearnerGroup,
-    [ValidateSet('Read', 'Edit')] [string]$LearnerRole = 'Read'
-)
-$ErrorActionPreference = 'Stop'
-$PackRoot  = Split-Path -Parent $PSScriptRoot
-$SpRoot    = Join-Path $PackRoot 'SharePoint'
-$DataRoot  = Join-Path $PackRoot 'Databases' 'csv'
-$BaseUrl   = "https://$TenantName.sharepoint.com"
-$AdminUrl  = "https://$TenantName-admin.sharepoint.com"
-
-$Sites = @(
-{chr(10).join(site_ps)}
-)
-
-$Lists = @(
-{chr(10).join(list_ps)}
-)
-
-function Site-Url($alias) {{ "$BaseUrl/sites/$SitePrefix-$alias" }}
-
-Write-Host "Connecting to SharePoint admin ($AdminUrl)..." -ForegroundColor Cyan
-Connect-PnPOnline -Url $AdminUrl -Interactive -ClientId $ClientId
-if (-not $OwnerEmail) {{ $OwnerEmail = (Get-PnPProperty -ClientObject (Get-PnPWeb) -Property CurrentUser).Email }}
-
-# ---- 1. Sites ---------------------------------------------------------------------------
-foreach ($s in $Sites) {{
-    if ($OnlySites -and $s.Key -notin $OnlySites) {{ continue }}
-    $url = Site-Url $s.Alias
-    $existing = Get-PnPTenantSite -Identity $url -ErrorAction SilentlyContinue
-    if (-not $existing) {{
-        Write-Host "Creating site $($s.Title) -> $url" -ForegroundColor Green
-        New-PnPSite -Type CommunicationSite -Title $s.Title -Url $url -Description $s.Description -Owner $OwnerEmail -Wait | Out-Null
-    }} else {{ Write-Host "Site exists: $url" }}
-}}
-
-# ---- 2. Hub -----------------------------------------------------------------------------
-$hub = $Sites | Where-Object {{ $_.IsHub }} | Select-Object -First 1
-if ($hub) {{
-    $hubUrl = Site-Url $hub.Alias
-    try {{ Register-PnPHubSite -Site $hubUrl -ErrorAction Stop | Out-Null; Write-Host "Registered hub $hubUrl" }}
-    catch {{ Write-Host "Hub already registered (or no permission): $($_.Exception.Message)" -ForegroundColor Yellow }}
-    foreach ($s in $Sites | Where-Object {{ -not $_.IsHub }}) {{
-        if ($OnlySites -and $s.Key -notin $OnlySites) {{ continue }}
-        try {{ Add-PnPHubSiteAssociation -Site (Site-Url $s.Alias) -HubSite $hubUrl -ErrorAction Stop }} catch {{ }}
-    }}
-}}
-
-# ---- 3. Libraries + files ---------------------------------------------------------------
-foreach ($s in $Sites) {{
-    if ($OnlySites -and $s.Key -notin $OnlySites) {{ continue }}
-    $url = Site-Url $s.Alias
-    Connect-PnPOnline -Url $url -Interactive -ClientId $ClientId
-    foreach ($lib in $s.Libraries) {{
-        if (-not (Get-PnPList -Identity $lib.Url -ErrorAction SilentlyContinue)) {{
-            New-PnPList -Title $lib.Title -Url $lib.Url -Template DocumentLibrary -OnQuickLaunch | Out-Null
-            Write-Host "  + library $($lib.Title)"
-        }}
-        if ($SkipFiles) {{ continue }}
-        $local = Join-Path $SpRoot $s.Folder $lib.Title
-        if (-not (Test-Path $local)) {{ continue }}
-        Get-ChildItem $local -File -Recurse | ForEach-Object {{
-            $rel = [IO.Path]::GetRelativePath($local, $_.DirectoryName) -replace '\\\\','/'
-            $dest = if ($rel -eq '.') {{ $lib.Url }} else {{ "$($lib.Url)/$rel" }}
-            try {{
-                Add-PnPFile -Path $_.FullName -Folder $dest -Values @{{ Modified = $_.LastWriteTime }} | Out-Null
-            }} catch {{
-                Add-PnPFile -Path $_.FullName -Folder $dest | Out-Null
-            }}
-            Write-Host "    ^ $dest/$($_.Name)"
-        }}
-    }}
-}}
-
-# ---- 4. Lists from CSV ------------------------------------------------------------------
-if (-not $SkipLists) {{
-    foreach ($l in $Lists) {{
-        $site = $Sites | Where-Object {{ $_.Alias -eq $l.Site }}
-        if ($OnlySites -and $site.Key -notin $OnlySites) {{ continue }}
-        Connect-PnPOnline -Url (Site-Url $l.Site) -Interactive -ClientId $ClientId
-        if (-not (Get-PnPList -Identity $l.Url -ErrorAction SilentlyContinue)) {{
-            New-PnPList -Title $l.Title -Url $l.Url -Template GenericList -OnQuickLaunch | Out-Null
-            foreach ($c in $l.Columns | Select-Object -Skip 1) {{
-                Add-PnPField -List $l.Url -DisplayName $c.Name -InternalName $c.Internal -Type $c.Type -AddToDefaultView | Out-Null
-            }}
-            Set-PnPField -List $l.Url -Identity 'Title' -Values @{{ Title = $l.Columns[0].Name }} | Out-Null
-            Write-Host "  + list $($l.Title)"
-        }} else {{ Write-Host "  list exists, appending rows: $($l.Title)" -ForegroundColor Yellow }}
-        $rows = Import-Csv (Join-Path $DataRoot $l.Csv) | Select-Object -First $MaxListRows
-        $batch = New-PnPBatch
-        foreach ($r in $rows) {{
-            $vals = @{{ Title = [string]$r.($l.Columns[0].Name) }}
-            foreach ($c in $l.Columns | Select-Object -Skip 1) {{
-                $v = $r.($c.Name)
-                if ([string]::IsNullOrWhiteSpace($v)) {{ continue }}
-                if ($c.Type -eq 'Boolean') {{ $v = @('1','true','True','Yes') -contains $v }}
-                $vals[$c.Internal] = $v
-            }}
-            Add-PnPListItem -List $l.Url -Values $vals -Batch $batch | Out-Null
-        }}
-        Invoke-PnPBatch -Batch $batch
-        Write-Host "    $($rows.Count) rows -> $($l.Title)"
-    }}
-}}
-
-# ---- 5. Learner access -------------------------------------------------------------------
-if ($LearnerGroup) {{
-    Connect-PnPOnline -Url $AdminUrl -Interactive -ClientId $ClientId
-    $grp = Get-PnPEntraIDGroup -Identity $LearnerGroup -ErrorAction SilentlyContinue
-    if (-not $grp) {{
-        Write-Host "Creating security group '$LearnerGroup'" -ForegroundColor Green
-        $nick = ($LearnerGroup -replace '[^A-Za-z0-9]', '').ToLower()
-        $grp = New-PnPEntraIDGroup -DisplayName $LearnerGroup -MailNickname $nick -IsSecurityEnabled `
-            -Description "Learners for the {company['fictional_name']} fictional training company"
-    }}
-    $login = "c:0t.c|tenant|$($grp.Id)"
-    foreach ($s in $Sites) {{
-        if ($OnlySites -and $s.Key -notin $OnlySites) {{ continue }}
-        Connect-PnPOnline -Url (Site-Url $s.Alias) -Interactive -ClientId $ClientId
-        $spGroup = if ($LearnerRole -eq 'Edit') {{ Get-PnPGroup -AssociatedMemberGroup }} else {{ Get-PnPGroup -AssociatedVisitorGroup }}
-        try {{ Add-PnPGroupMember -Group $spGroup -LoginName $login -ErrorAction Stop; Write-Host "  $LearnerGroup -> $($spGroup.Title)" }}
-        catch {{ Write-Host "  could not add group to $($s.Title): $($_.Exception.Message)" -ForegroundColor Yellow }}
-    }}
-}}
-
-Write-Host "`nDone. Hub: $(Site-Url ($hub.Alias))" -ForegroundColor Cyan
-Write-Host "Note: Microsoft 365 Copilot / search can take several hours to index new content." -ForegroundColor Yellow
-"""
-    p = out / "Provision-SharePoint.ps1"
-    p.write_text(script, encoding="utf-8-sig")
-    (out / "Remove-Company.ps1").write_text(_remove_script(sites, company, prefix), encoding="utf-8-sig")
-
-    readme = f"""# Provisioning {company['fictional_name']} into Microsoft 365
-
-All content in this pack is **fictional** and intended for training use only. Use a training/dev tenant
-(e.g. a Microsoft 365 Developer Program tenant), never a production tenant.
-
-## One-off setup
+## One-off setup (per tenant)
 
 ```powershell
-# PowerShell 7.4+
+# PowerShell 7.4 or later:  winget install Microsoft.PowerShell
 Install-Module PnP.PowerShell -Scope CurrentUser
-# Create the Entra ID app PnP uses for interactive sign-in (needs admin consent):
 Register-PnPEntraIDAppForInteractiveLogin -ApplicationName "PnP Training Provisioning" -Tenant <tenant>.onmicrosoft.com
-# Note the Client ID it prints.
+# Sign in as a Global Admin, consent, and note the Client ID it prints.
 ```
 
-## Run
+## Provision
 
 ```powershell
 cd "M365 Provisioning"
-./Provision-SharePoint.ps1 -TenantName <tenant> -ClientId <client-id>
-# Options:
-#   -SitePrefix XYZ        prefix for site URLs (default {prefix}) - use per cohort to avoid clashes
-#   -OnlySites hr,finance  provision only some department sites
-#   -SkipFiles / -SkipLists
-#   -MaxListRows 300       cap rows written to each SharePoint list
-#   -LearnerGroup "<name>" Entra security group granted access to every site (created if missing)
-#   -LearnerRole Read|Edit site visitors (default) or members
+./Provision-SharePoint.ps1 -TenantName <tenant> -ClientId <client-id> -Plan          # preview, changes nothing
+./Provision-SharePoint.ps1 -TenantName <tenant> -ClientId <client-id> -LearnerGroup "{name} Learners"
+./Test-Company.ps1 -TenantName <tenant> -ClientId <client-id>
 ```
 
-## Several fictional companies in one tenant
-One tenant can hold many packs: each company's sites use their own prefix (`/sites/{prefix}-...`) and their own hub.
-To keep each cohort on one company, give it a learner group:
+Options: `-SitePrefix XYZ` (default `{prefix}`; use one per cohort), `-OnlySites hub,finance`, `-SkipFiles`, `-SkipLists`,
+`-SkipPages`, `-SkipMetadata`, `-ReloadLists`, `-MaxListRows 300`, `-LearnerRole Read|Edit`,
+`-SiteAccess @{{ finance = 'Finance Team'; people = 'HR Team','Trainers' }}` (those sites get only the named groups).
+Each run writes `provision-<date>.log` here.
+
+## Limit access
+
+New communication sites are private to their owners until you add people. `-LearnerGroup` adds one group to every
+site; `-SiteAccess` gives particular sites to particular groups instead. For finer control:
 
 ```powershell
-./Provision-SharePoint.ps1 -TenantName <tenant> -ClientId <client-id> -LearnerGroup "{company['fictional_name']} Learners"
+./Set-Access.ps1 -TenantName <tenant> -ClientId <id> -Site finance -Group "Finance Team" -Exclusive
+./Set-Access.ps1 -TenantName <tenant> -ClientId <id> -Site people -Library "Employee Records" -Folder "Disciplinary" -Group "HR Team" -Exclusive
+./Set-Access.ps1 -TenantName <tenant> -ClientId <id> -Site hub -Page "<page-name>" -User someone@<tenant>.onmicrosoft.com -Exclusive
+./Set-Access.ps1 -TenantName <tenant> -ClientId <id> -Site people -Library "Employee Records" -Folder "Disciplinary" -Reset
 ```
+Copilot only uses content the signed-in person can open, so these controls also decide what Copilot can see.
 
-Then add the cohort's learner accounts to that group (Entra admin centre). Creating the group needs the Graph
-permission `Group.ReadWrite.All` on the PnP app; without it, create the security group by hand and pass its name.
-Copilot only returns content the signed-in user can open, so learners only see their own company. Copilot Studio
-agents can also be limited to a single site or library as knowledge. To run two cohorts on the same company, provision
-it twice with different `-SitePrefix` values.
-
-## Removing a company
+## Remove
 
 ```powershell
-./Remove-Company.ps1 -TenantName <tenant> -ClientId <client-id>          # sites go to the recycle bin (93 days)
-./Remove-Company.ps1 -TenantName <tenant> -ClientId <client-id> -Purge -RemoveGroup "{company['fictional_name']} Learners"
+./Remove-Company.ps1 -TenantName <tenant> -ClientId <client-id> -Plan
+./Remove-Company.ps1 -TenantName <tenant> -ClientId <client-id> -Purge -RemoveGroup "{name} Learners"
 ```
-
-This deletes only this pack's sites (matched by prefix). It asks you to type the prefix to confirm; `-Force` skips that.
 
 ## What gets created
 
-| Site | URL | Libraries |
-|---|---|---|
-""" + "\n".join(f"| {s['title']}{' (hub)' if s.get('hub') else ''} | /sites/{prefix}-{s['alias']} | {', '.join(l['title'] for l in s['libraries'])} |" for s in sites) + """
+| Id | Site | URL | Libraries |
+|---|---|---|---|
+{rows}
 
-SharePoint lists: """ + (", ".join(f"{l['title']} ({l['site_alias']})" for l in lists) or "none") + """
+SharePoint lists: {", ".join(f"{l['title']} ({l['site_alias']})" for l in lists) or "none"}
+Pages and news posts: {len(pages)}
 
 ## Not provisioned automatically
-* **Emails** (`Communications/Email/*.eml`) - drag into an Outlook folder of a training mailbox. Every thread is
-  also uploaded as a Word copy to a *Communications Archive* library, so Copilot can find it through SharePoint.
-* **Teams chats** (`Communications/Teams`) - Teams history cannot be imported. Each chat is also uploaded as a Word
-  transcript to a Communications Archive library.
-* **Databases** (`Databases/`) - the SQLite DB/CSVs/Excel workbook are for Power BI, Dataverse imports,
-  Copilot Studio knowledge, or Excel Copilot exercises.
+* **Emails** (`Communications/Email/*.eml`, `Communications/Shared Mailboxes/`): drag them into an Outlook folder or
+  a shared mailbox. Every ordinary thread also has a Word copy in a *Communications Archive* library.
+* **Teams chats**: Teams history can't be imported; each chat is uploaded as a Word transcript instead.
+* **Calendar** (`Communications/Calendar/*.ics`): open or import into Outlook.
+* **Databases**: the SQLite database, CSVs and Excel workbook are for Power BI, Dataverse, Copilot Studio or Excel.
 
-## Copilot indexing
-New SharePoint content can take a few hours (occasionally up to 24h) before Microsoft 365 Copilot can use it.
-Learners need access to each site: use `-LearnerGroup`, or add them as site visitors yourself.
-"""
-    (out / "README.md").write_text(readme, encoding="utf-8")
-    return p
-
-
-def _remove_script(sites, company, prefix):
-    site_ps = "\n".join("    @{Title=%s; Alias=%s; IsHub=$%s}" % (_ps(s["title"]), _ps(s["alias"]), "true" if s.get("hub") else "false")
-                        for s in sites)
-    return f"""<#
-.SYNOPSIS
-  Removes the {company['fictional_name']} fictional training sites from a SharePoint tenant.
-
-.DESCRIPTION
-  Deletes only the sites this pack created (/sites/<SitePrefix>-<alias>), so other fictional companies in the
-  same tenant are untouched. Deleted sites go to the tenant recycle bin (restorable for 93 days) unless -Purge.
-
-.EXAMPLE
-  ./Remove-Company.ps1 -TenantName contoso -ClientId <id>
-  ./Remove-Company.ps1 -TenantName contoso -ClientId <id> -Purge -RemoveGroup "{company['fictional_name']} Learners"
-#>
-param(
-    [Parameter(Mandatory)] [string]$TenantName,
-    [Parameter(Mandatory)] [string]$ClientId,
-    [string]$SitePrefix = {_ps(prefix)},
-    [switch]$Purge,
-    [string]$RemoveGroup,
-    [switch]$Force
-)
-$ErrorActionPreference = 'Stop'
-$BaseUrl  = "https://$TenantName.sharepoint.com"
-$AdminUrl = "https://$TenantName-admin.sharepoint.com"
-
-$Sites = @(
-{site_ps}
-)
-
-function Site-Url($alias) {{ "$BaseUrl/sites/$SitePrefix-$alias" }}
-
-Write-Host "This will delete:" -ForegroundColor Yellow
-$Sites | ForEach-Object {{ Write-Host "  $(Site-Url $_.Alias)" }}
-if (-not $Force) {{
-    $answer = Read-Host "Type the prefix '$SitePrefix' to confirm"
-    if ($answer -ne $SitePrefix) {{ Write-Host "Cancelled."; return }}
-}}
-
-Connect-PnPOnline -Url $AdminUrl -Interactive -ClientId $ClientId
-$hub = $Sites | Where-Object {{ $_.IsHub }} | Select-Object -First 1
-if ($hub) {{
-    try {{ Unregister-PnPHubSite -Site (Site-Url $hub.Alias) -ErrorAction Stop; Write-Host "Unregistered hub" }}
-    catch {{ Write-Host "Hub not registered: $($_.Exception.Message)" }}
-}}
-foreach ($s in $Sites) {{
-    $url = Site-Url $s.Alias
-    if (-not (Get-PnPTenantSite -Identity $url -ErrorAction SilentlyContinue)) {{ Write-Host "Not found: $url"; continue }}
-    Remove-PnPTenantSite -Url $url -Force
-    Write-Host "Deleted $url" -ForegroundColor Green
-    if ($Purge) {{
-        # the deleted site can take a moment to reach the recycle bin
-        for ($i = 0; $i -lt 12; $i++) {{
-            try {{ Remove-PnPTenantDeletedSite -Identity $url -Force -ErrorAction Stop; Write-Host "  purged"; break }}
-            catch {{ Start-Sleep -Seconds 10 }}
-        }}
-    }}
-}}
-if ($RemoveGroup) {{
-    try {{ Remove-PnPEntraIDGroup -Identity $RemoveGroup -ErrorAction Stop; Write-Host "Removed group $RemoveGroup" }}
-    catch {{ Write-Host "Could not remove group: $($_.Exception.Message)" -ForegroundColor Yellow }}
-}}
-Write-Host "Done." -ForegroundColor Cyan
+New content can take a few hours (occasionally a day) to appear in Microsoft 365 Copilot and search.
 """
 
 
-def list_columns(meta):
-    cols = []
+def _is_date(v):
+    return isinstance(v, str) and re.match(r"^\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}(:\d{2})?)?$", v) is not None
+
+
+def list_columns(meta, conn=None):
+    """(csv name, display name, internal name, SharePoint field type) per column. Types come from the values."""
+    sample = {}
+    if conn is not None:
+        cur = conn.execute(f'SELECT * FROM "{meta["name"]}" LIMIT 500')
+        names = [d[0] for d in cur.description]
+        rows = cur.fetchall()
+        sample = {c: [r[i] for r in rows if r[i] not in (None, "")] for i, c in enumerate(names)}
+    cols, used = [], set()
     for c in meta["columns"]:
         t = meta["types"].get(c, "TEXT")
-        ptype = "Number" if t in ("INTEGER", "REAL") else "Text"
-        if t == "TEXT" and any(k in c.lower() for k in ("date", "_on", "_at")):
+        vals = sample.get(c, [])
+        if t in ("INTEGER", "REAL"):
+            ptype = "Boolean" if vals and t == "INTEGER" and set(vals) <= {0, 1} and re.search(
+                r"(^is_|^has_|_met$|_flag$|in_target|in_place|^overdue$|_yn$|^escalated|^vulnerab)", c) else "Number"
+        elif vals and all(_is_date(v) for v in vals):
             ptype = "DateTime"
-        if t == "TEXT" and any(k in c.lower() for k in ("notes", "description", "comment", "summary")):
+        elif vals and max(len(str(v)) for v in vals) > 200 or re.search(r"(notes|description|comment|summary)", c.lower()):
             ptype = "Note"
-        cols.append((c, internal_name(c), ptype))
+        else:
+            ptype = "Text"
+        inn = internal_name(c)
+        base, k = inn, 2
+        while inn.lower() in used:
+            inn = f"{base[:30]}{k}"
+            k += 1
+        used.add(inn.lower())
+        cols.append((c, display_name(c), inn, ptype))
     return cols
 
 

@@ -1,5 +1,7 @@
 """Render workbook specs to branded .xlsx (data as Excel Tables so Copilot in Excel can use them)."""
+import random
 import re
+from datetime import date
 
 from openpyxl import Workbook
 from openpyxl.chart import BarChart, LineChart, PieChart, Reference
@@ -98,6 +100,51 @@ def _add_chart(ws, ch, header_row, last_row, cols):
     ws.add_chart(chart, ch.get("anchor", f"{get_column_letter(len(cols) + 2)}2"))
 
 
+_MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+
+def make_messy(cols, rows, opts, seed):
+    """Plant realistic data-quality problems for clean-up exercises. Returns (rows, issues) where each issue is
+    [excel row, column, original value, value in file, problem]."""
+    rnd = random.Random(seed)
+    rate = float(opts.get("rate", 0.05))
+    dup_rate = float(opts.get("duplicates", 0.02))
+    skip = set(opts.get("skip_columns", cols[:1]))  # keep the id column clean so issues can be traced
+    out, issues = [], []
+    for r in rows:
+        r = list(r)
+        excel_row = len(out) + 2
+        for j, v in enumerate(r):
+            c = cols[j] if j < len(cols) else ""
+            if c in skip or v is None or rnd.random() > rate:
+                continue
+            new, why = v, ""
+            if isinstance(v, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", v):
+                d = date.fromisoformat(v)
+                new, why = rnd.choice([(d.strftime("%d/%m/%Y"), "date stored as text"),
+                                       (f"{d.day} {_MON[d.month - 1]} {d:%y}", "date stored as text"),
+                                       (d.strftime("%m/%d/%Y"), "US date format (month first)"),
+                                       (d.strftime("%Y.%m.%d"), "date stored as text")])
+            elif isinstance(v, (int, float)) and not isinstance(v, bool):
+                new, why = rnd.choice([(f"£{v:,.2f}" if isinstance(v, float) else f"{v:,}", "number stored as text"),
+                                       (f"{v} ", "number stored as text"), (None, "missing value")])
+            elif isinstance(v, str) and v.strip():
+                opts_ = [(f" {v}  ", "extra spaces"), (v.upper(), "inconsistent capitals"), (v.lower(), "inconsistent capitals"),
+                         (None, "missing value")]
+                if len(v) > 5 and " " not in v[:5]:
+                    i = rnd.randrange(1, len(v) - 2)
+                    opts_.append((v[:i] + v[i + 1] + v[i] + v[i + 2:], "typo"))
+                new, why = rnd.choice(opts_)
+            if why and new != v:
+                r[j] = new
+                issues.append([excel_row, c, v, new, why])
+        out.append(r)
+        if rnd.random() < dup_rate:
+            out.append(list(r))
+            issues.append([len(out) + 1, "(whole row)", f"row {excel_row}", f"row {len(out) + 1}", "duplicate row"])
+    return out, issues
+
+
 def render_xlsx(item, ctx, path):
     brand = ctx.brand
     wb = Workbook()
@@ -118,6 +165,13 @@ def render_xlsx(item, ctx, path):
                 cols = sh["columns"]
         else:
             cols, rows = sh.get("columns", []), [list(r) for r in sh.get("rows", [])]
+        if sh.get("messy"):
+            opts = sh["messy"] if isinstance(sh["messy"], dict) else {}
+            rows, issues = make_messy(cols, rows, opts, f"{item.get('id')}/{sh.get('name')}")
+            log = getattr(ctx, "messy_log", None)
+            if log is not None:
+                log += [[item.get("id"), item.get("filename") or ctx.fill(item["title"]), ws.title] + x for x in issues]
+            sh = dict(sh, as_table=False, format={})
         last = _write_sheet(ws, cols, rows, brand, sh.get("format"), sh.get("as_table", True),
                             f"{item.get('id', 'wb')}_{sh.get('name', 'Sheet')}")
         if sh.get("totals"):

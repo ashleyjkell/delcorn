@@ -5,7 +5,9 @@ name: Build and deploy training pack
 on:
   push:
     branches: [main]
-    paths: ["spec/**", "research/**", "tools/**", ".github/workflows/**"]
+    paths: ["spec/**", "research/**", "tools/**", ".cache/**", ".github/workflows/**"]
+  pull_request:          # builder updates from company-gen arrive as PRs: build them to check, don't deploy
+    paths: ["spec/**", "research/**", "tools/**", ".cache/**", ".github/workflows/**"]
   workflow_dispatch:
 
 permissions:
@@ -14,7 +16,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: pages-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
   cancel-in-progress: true
 
 jobs:
@@ -35,6 +37,7 @@ jobs:
         run: |
           cat build/build_report.txt >> "$GITHUB_STEP_SUMMARY"
           if grep -q "^Warnings (0)" build/build_report.txt; then echo "No warnings"; else echo "::warning::Build has warnings - see the job summary"; fi
+          echo "Builder: $(cat tools/fictional-company/VERSION 2>/dev/null || echo unknown)" >> "$GITHUB_STEP_SUMMARY"
       - name: Assemble site
         run: |
           pack="$(find build -mindepth 1 -maxdepth 1 -type d | head -1)"
@@ -43,10 +46,12 @@ jobs:
           cp ./*.zip _site/
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
         with:
           path: _site
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     environment:

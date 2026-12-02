@@ -90,13 +90,13 @@ def welcome_items(company, scenarios):
                 summary=f"Induction deck: who {name} is, how it's organised, leadership, values and how to use this training environment.",
                 slides=slides)
 
-    blocks = [{"p": company.get("description", "")}]
-    if company.get("kpis"):
-        blocks.append({"table": {"columns": [k["label"] for k in company["kpis"][:4]], "rows": [[k["value"] for k in company["kpis"][:4]]]}})
-    blocks += [{"h2": "Company profile"}, {"kv": [r for r in profile if r[0] not in ("Website", "Year end")]},
-               {"h2": "Our teams"}, {"table": {"columns": ["Team", "Head"], "rows": [[r[0], r[2]] for r in org_rows]}}]
+    # kept to one page: key numbers and profile share a table, values go on one line
+    kpis = [[k["label"], k["value"]] for k in company.get("kpis", [])[:4]]
+    blocks = [{"p": company.get("description", "")},
+              {"h2": "At a glance"}, {"kv": kpis + [r for r in profile if r[0] not in ("Website", "Year end")]},
+              {"h2": "Our teams"}, {"table": {"columns": ["Team", "Head"], "rows": [[r[0], r[2]] for r in org_rows]}}]
     if company.get("values"):
-        blocks += [{"h2": "Our values"}, {"bullets": company["values"]}]
+        blocks.append({"p": "**Our values:** " + " · ".join(company["values"])})
     if company.get("systems"):
         blocks.append({"p": "**Key systems:** " + " · ".join(s["name"] for s in company["systems"][:10])})
     pager = dict(base, id="welcome-onepager", type="pdf", title=f"{name} at a Glance", doc_control=False,

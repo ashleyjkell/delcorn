@@ -101,21 +101,24 @@ def render_blocks(doc, blocks, ctx):
     brand = ctx.brand
     for b in blocks:
         b = ctx.fill_deep(b)
+        par = None
         if "h1" in b:
-            doc.add_heading(b["h1"], 1)
+            par = doc.add_heading(b["h1"], 1)
         elif "h2" in b:
-            doc.add_heading(b["h2"], 2)
+            par = doc.add_heading(b["h2"], 2)
         elif "h3" in b:
-            doc.add_heading(b["h3"], 3)
+            par = doc.add_heading(b["h3"], 3)
         elif "p" in b:
-            add_runs(doc.add_paragraph(), b["p"])
+            par = add_runs(doc.add_paragraph(), b["p"])
         elif "bullets" in b:
             for x in b["bullets"]:
                 lvl2 = isinstance(x, str) and x.startswith("  ")
-                add_runs(doc.add_paragraph(style="List Bullet 2" if lvl2 else "List Bullet"), str(x).strip())
+                q = add_runs(doc.add_paragraph(style="List Bullet 2" if lvl2 else "List Bullet"), str(x).strip())
+                par = par or q
         elif "numbered" in b:
             for x in b["numbered"]:
-                add_runs(doc.add_paragraph(style="List Number"), x)
+                q = add_runs(doc.add_paragraph(style="List Number"), x)
+                par = par or q
         elif "table" in b:
             cols, rows = ctx.resolve_table(b["table"])
             if b["table"].get("caption"):
@@ -167,6 +170,19 @@ def render_blocks(doc, blocks, ctx):
             _table(doc, cols, rows, brand)
         elif b.get("pagebreak"):
             doc.add_page_break()
+        if b.get("comment") and par is not None and par.runs:
+            add_comments(doc, par, b["comment"], ctx)
+
+
+def add_comments(doc, par, comments, ctx):
+    """Word review comments anchored to a paragraph: {"by": "P010", "text": "..."} or a list of them."""
+    for c in comments if isinstance(comments, list) else [comments]:
+        if not hasattr(doc, "add_comment"):  # python-docx < 1.2
+            return
+        who = ctx.person(c.get("by")) if c.get("by") in ctx.people else {"name": c.get("by") or "Reviewer"}
+        name = who.get("name", "Reviewer")
+        doc.add_comment(par.runs, text=ctx.fill(c.get("text", "")), author=name,
+                        initials="".join(w[0] for w in name.split()[:2]).upper())
 
 
 def render_docx(item, ctx, path):

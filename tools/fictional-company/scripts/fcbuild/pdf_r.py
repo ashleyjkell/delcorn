@@ -106,7 +106,9 @@ def render_pdf(item, ctx, path):
         c.drawRightString(A4[0] - 2.2 * cm, A4[1] - 1.5 * cm, item.get("classification", "Internal").upper())
         c.setFont("Helvetica", 7.5)
         c.setFillColor(colors.HexColor("#777777"))
-        c.drawString(2.2 * cm, 1.2 * cm, f"{co['legal_name']}  •  {addr_line}  •  Registered in England & Wales No. {co.get('company_number', '00000000')}")
+        reg = str(co.get("company_number", "00000000"))
+        reg = f"Registered in England & Wales No. {reg}" if reg.replace(" ", "").isdigit() else reg.split(" · ")[0]  # e.g. a society number
+        c.drawString(2.2 * cm, 1.2 * cm, f"{co['legal_name']}  •  {addr_line}  •  {reg}")
         c.drawRightString(A4[0] - 2.2 * cm, 1.2 * cm, f"Page {d.page}")
         c.restoreState()
 

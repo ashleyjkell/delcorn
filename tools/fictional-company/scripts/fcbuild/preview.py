@@ -47,6 +47,10 @@ def blocks_html(blocks, ctx):
             rows = [[str(i), a.get("action", ""), ctx.people.get(a.get("owner"), {}).get("name", a.get("owner", "")),
                      uk_date(a["due"]) if a.get("due") else "", a.get("status", "Open")] for i, a in enumerate(b["actions"], 1)]
             out.append(_table(["#", "Action", "Owner", "Due", "Status"], rows))
+        if b.get("comment"):
+            for c in b["comment"] if isinstance(b["comment"], list) else [b["comment"]]:
+                who = ctx.people.get(c.get("by"), {}).get("name", c.get("by") or "Reviewer")
+                out.append(f"<div class='pv-callout'>💬 <strong>{E(who)}</strong> commented: {ih(c.get('text', ''))}</div>")
     return "".join(out)
 
 
@@ -220,7 +224,7 @@ def preview(item, ctx):
         return image_preview(item, ctx)
     if t == "meeting":
         return meeting_preview(item, ctx)
-    if t in ("docx", "pdf"):
+    if t in ("docx", "pdf", "page"):
         return doc_preview(item, ctx)
     if t == "pptx":
         return deck_preview(item, ctx)

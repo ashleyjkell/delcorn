@@ -151,8 +151,9 @@ class Context:
 
     def _resolve(self, key, row):
         fmt = None
-        if "|" in key:
-            key, fmt = [k.strip() for k in key.split("|", 1)]
+        head, sep, tail = key.rpartition("|")
+        if sep and tail.strip() in ("gbp", "gbp2", "pct", "int", "num", "date"):  # so SQL's || still works
+            key, fmt = head.strip(), tail.strip()
         if key == "today":
             return long_date(self.company.get("as_of", date.today().isoformat()))
         if key.startswith("fact:"):
