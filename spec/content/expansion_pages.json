@@ -1,0 +1,623 @@
+[
+ {
+  "id": "hub-x-news-epa-autumn",
+  "type": "page",
+  "site": "hub",
+  "news": true,
+  "author": "P009",
+  "created": "2026-11-04",
+  "title": "Autumn EPA results: congratulations to our latest achievers",
+  "summary": "Since 1 July, {{fact:qual_x_epa_results_since_jul}} - including {{fact:qual_x_epa_oct_count}} apprentices who completed their end-point assessment in October.",
+  "blocks": [
+   {
+    "p": "Every result is the end of a journey that usually takes between 13 and 36 months - and a lot of off-the-job hours squeezed around busy jobs. A huge well done to every apprentice, and thank you to the coaches, Functional Skills tutors and employers who got them there."
+   },
+   {
+    "h2": "Results by programme since 1 July"
+   },
+   {
+    "table": {
+     "sql": "SELECT p.programme_name AS Programme, COUNT(*) AS Results, SUM(r.grade='Distinction') AS Distinctions, SUM(r.grade='Merit') AS Merits FROM epa_results r JOIN programmes p USING(programme_code) WHERE r.epa_date >= '2026-07-01' GROUP BY 1 ORDER BY 2 DESC"
+    }
+   },
+   {
+    "p": "Apprentices waited an average of {{fact:qual_x_gateway_to_epa}} days between gateway and their assessment. The Quality team is working with our end-point assessment organisations to shorten that, particularly over the summer when booking lead times stretched."
+   },
+   {
+    "h2": "What happens next for our achievers"
+   },
+   {
+    "bullets": [
+     "Every apprentice receives a personal result letter from Rachel Moss, copied to their employer.",
+     "Certificates are requested on their behalf and sent to their personal email.",
+     "Achievers are invited to join the alumni network and our next celebration event at the Birmingham hub."
+    ]
+   },
+   {
+    "callout": "We only name apprentices in news posts and on LinkedIn with their written consent. If you'd like to share your story, email comms@delcorn.co.uk.",
+    "title": "Want to be featured?"
+   }
+  ]
+ },
+ {
+  "id": "hub-x-news-learner-voice",
+  "type": "page",
+  "site": "hub",
+  "news": true,
+  "author": "P021",
+  "created": "2026-11-02",
+  "title": "You said, we did: what apprentices told us this autumn",
+  "summary": "Our learner Net Promoter Score for the last 12 months is {{fact:learner_nps_12m}}. Here is what our least happy apprentices told us - and what we are changing.",
+  "blocks": [
+   {
+    "p": "Most apprentices tell us their coach is the best part of the programme. But we learn the most from the people who score us 6 or below, and since July every one of them still on programme has had a personal follow-up from their delivery manager: {{fact:dlv_x_detractor_followups}}."
+   },
+   {
+    "h2": "The five things we heard"
+   },
+   {
+    "table": {
+     "sql": "SELECT f.comment AS 'What apprentices said', COUNT(*) AS Responses FROM learner_feedback f JOIN learners l USING(learner_id) WHERE f.nps_category = 'Detractor' AND f.response_date >= '2026-07-01' AND l.status IN ('Active','Break in learning','Gateway','EPA') GROUP BY 1 ORDER BY 2 DESC"
+    }
+   },
+   {
+    "h2": "What we are doing about it"
+   },
+   {
+    "bullets": [
+     "**Programme fit:** coaches now review every workplace project with the employer in the first 12 weeks, so the work matches the apprentice's real role.",
+     "**Time for off-the-job training:** where an apprentice tells us they have no protected time, the delivery manager - not just the coach - talks to the employer.",
+     "**Shift workers:** every core workshop now has an evening repeat.",
+     "**Coach changes:** we guarantee continuity with the current coach to the end of the programme unless the apprentice asks for a change.",
+     "**Workload:** coaches re-plan with the apprentice and signpost Learner Support."
+    ]
+   },
+   {
+    "p": "A new Learner Feedback Follow-up Procedure is in draft and will go to the Quality Committee in December."
+   }
+  ]
+ },
+ {
+  "id": "hub-x-page-finding-things",
+  "type": "page",
+  "site": "hub",
+  "author": "P027",
+  "created": "2026-10-19",
+  "title": "Where to find things on the Delcorn intranet",
+  "summary": "A quick map of our SharePoint sites: what lives where, who owns it, and what must never be stored outside its home library.",
+  "blocks": [
+   {
+    "p": "With Copilot arriving on {{fact:exec_copilot_go_live}}, it matters more than ever that documents live in the right place with the right permissions. Copilot can only find what you can open - and it will find anything you can open."
+   },
+   {
+    "table": {
+     "columns": [
+      "Site",
+      "What you'll find there",
+      "Owner"
+     ],
+     "rows": [
+      [
+       "Delcorn Hub",
+       "News, company policies, templates, brand",
+       "{{person:P027}}"
+      ],
+      [
+       "Executive & Board",
+       "Board packs, strategy, risk register",
+       "{{person:P001}}"
+      ],
+      [
+       "Learning Delivery",
+       "Coaching resources, learner files, caseload reports",
+       "{{person:P009}}"
+      ],
+      [
+       "Curriculum & Academies",
+       "Programme specifications, workshop materials",
+       "{{person:P008}}"
+      ],
+      [
+       "Quality & Compliance",
+       "SAR and QIP, observations, gateway and EPA",
+       "{{person:P005}}"
+      ],
+      [
+       "Safeguarding & Learner Support",
+       "Safeguarding policy, briefings, learner support (Case Management is DSL-only)",
+       "{{person:P010}}"
+      ],
+      [
+       "Employer Partnerships",
+       "Proposals, account plans and summaries, contracts",
+       "{{person:P004}}"
+      ],
+      [
+       "Finance & Funding",
+       "Management accounts, ILR, budgets, suppliers, invoices",
+       "{{person:P003}}"
+      ],
+      [
+       "People & Culture",
+       "HR policies, recruitment, onboarding, CPD, wellbeing",
+       "{{person:P006}}"
+      ],
+      [
+       "Learning Technology & IT",
+       "IT and data policies, systems, projects, service desk",
+       "{{person:P007}}"
+      ]
+     ]
+    }
+   },
+   {
+    "h2": "Three rules"
+   },
+   {
+    "numbered": [
+     "Save to the site that owns the topic, not your OneDrive, so colleagues (and Copilot) find the current version.",
+     "Never copy safeguarding case details, salary data or learner personal data into team sites, trackers or chats.",
+     "If you can see something you shouldn't, tell the Service Desk - don't share the link."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "tech-x-page-service-status",
+  "type": "page",
+  "site": "tech",
+  "author": "P034",
+  "created": "2026-11-04",
+  "title": "IT service status and how to report a major incident",
+  "summary": "Current service status, what counts as a P1, and how to get help fast when a live learner session is at risk.",
+  "blocks": [
+   {
+    "h2": "Status at 17:00 on Wednesday 4 November"
+   },
+   {
+    "table": {
+     "columns": [
+      "Service",
+      "Status"
+     ],
+     "rows": [
+      [
+       "Microsoft 365 (Outlook, Teams, SharePoint)",
+       "Operational"
+      ],
+      [
+       "Aptiva e-portfolio",
+       "Operational - sync monitored after October release"
+      ],
+      [
+       "Ledgerline Finance",
+       "Operational"
+      ],
+      [
+       "PipelineHQ CRM",
+       "Operational"
+      ],
+      [
+       "Copilot",
+       "Wave 1 licences assigned; go-live Monday 9 November"
+      ]
+     ]
+    }
+   },
+   {
+    "p": "Open major-priority incidents: {{fact:tech_x_open_incident}}."
+   },
+   {
+    "h2": "Since 1 July"
+   },
+   {
+    "p": "{{fact:tech_x_p1p2_since_jul}}. The most common category was {{fact:tech_x_top_incident_cat}}. Each P1 and P2 has an incident report in the Service Desk library."
+   },
+   {
+    "h2": "Reporting a P1"
+   },
+   {
+    "numbered": [
+     "If a live session, assessment or whole team is affected, phone the Service Desk on 020 7946 0199 - don't just email. Out of hours, the line diverts to the on-call engineer.",
+     "Log it in FixDesk with 'P1' in the subject so it is tagged straight away.",
+     "Tell your delivery manager if learners are waiting, so they can be messaged.",
+     "Watch the 'MI' Teams channel for updates."
+    ]
+   },
+   {
+    "callout": "Suspected phishing? Don't click, reply or forward. Use the Report button in Outlook and raise a P1 so security can check it.",
+    "title": "Security"
+   }
+  ]
+ },
+ {
+  "id": "tech-x-news-copilot-week-one",
+  "type": "page",
+  "site": "tech",
+  "news": true,
+  "author": "P007",
+  "created": "2026-11-05",
+  "title": "Copilot Wave 1 starts Monday: what to expect in week one",
+  "summary": "Microsoft 365 Copilot arrives for central teams and delivery managers on Monday 9 November. Here's how to get started safely.",
+  "blocks": [
+   {
+    "p": "Go-live dates: {{fact:exec_copilot_go_live}}. Licences for Wave 1 have been assigned and you'll see the Copilot icon in Word, Excel, PowerPoint, Outlook and Teams after you restart your apps on Monday."
+   },
+   {
+    "h2": "Good first prompts"
+   },
+   {
+    "bullets": [
+     "In Outlook: \"Summarise this thread and list what I've been asked to do.\"",
+     "In Teams: \"What decisions were made in this meeting and who owns the actions?\"",
+     "In Word: \"Draft a one-page summary of this policy for new starters.\"",
+     "In Excel: \"Which programmes have the most Red learners?\""
+    ]
+   },
+   {
+    "h2": "Use it safely"
+   },
+   {
+    "bullets": [
+     "Copilot only shows you what you already have access to - so if it surfaces something you shouldn't see, report it to the Service Desk.",
+     "Never paste or summarise safeguarding case details in Copilot (AI Acceptable Use Policy).",
+     "Always check numbers against the source before you send them on."
+    ]
+   },
+   {
+    "p": "Copilot Champions will run drop-in clinics at 12:30 every day in week one. Questions to the Copilot Champions channel in Teams."
+   }
+  ]
+ },
+ {
+  "id": "dlv-x-page-progress-reviews",
+  "type": "page",
+  "site": "delivery",
+  "author": "P009",
+  "created": "2026-09-07",
+  "title": "How we run tripartite progress reviews",
+  "summary": "The quick guide for coaches: frequency, who attends, RAG ratings and signatures.",
+  "blocks": [
+   {
+    "bullets": [
+     "**Frequency:** first review within 8 weeks of start, then at least every 12 weeks.",
+     "**Who:** apprentice, line manager (or employer contact) and coach - all three.",
+     "**Where:** Teams or on site; the record is completed in Aptiva during the meeting.",
+     "**Signatures:** all three parties e-sign in Aptiva within 10 working days."
+    ]
+   },
+   {
+    "h2": "RAG ratings"
+   },
+   {
+    "table": {
+     "columns": [
+      "Rating",
+      "Off-the-job hours logged vs expected",
+      "What happens"
+     ],
+     "rows": [
+      [
+       "Green",
+       "92% or more",
+       "Stretch targets set"
+      ],
+      [
+       "Amber",
+       "78% to under 92%",
+       "Catch-up plan agreed with the employer"
+      ],
+      [
+       "Red",
+       "Under 78%",
+       "Escalate to the delivery manager within 5 working days"
+      ]
+     ]
+    }
+   },
+   {
+    "h2": "A good review record"
+   },
+   {
+    "numbered": [
+     "Names the KSBs worked on since the last review, with evidence in Aptiva.",
+     "Records OTJ hours to date and the RAG rating.",
+     "Includes a wellbeing check - and refers on, with consent, if needed.",
+     "Sets two or three SMART next steps with dates.",
+     "Notes whether the employer attended."
+    ]
+   },
+   {
+    "p": "Examples of completed records are in Learner Files, organised by academy and employer. Overdue reviews currently stand at {{fact:overdue_reviews}} - see the latest news post for the recovery plan."
+   }
+  ]
+ },
+ {
+  "id": "dlv-x-news-overdue-reviews",
+  "type": "page",
+  "site": "delivery",
+  "news": true,
+  "author": "P009",
+  "created": "2026-11-05",
+  "title": "Overdue reviews: where we are and how you can help",
+  "summary": "We have {{fact:overdue_reviews}} overdue progress reviews. The target is under 100 by Friday 27 November.",
+  "blocks": [
+   {
+    "p": "Overdue reviews have risen every week since the start of October. They matter: a review is when we catch an apprentice who is falling behind, and inspectors will look at review timeliness first."
+   },
+   {
+    "h2": "Where the overdue reviews are"
+   },
+   {
+    "table": {
+     "sql": "SELECT academy AS Academy, COUNT(*) AS 'Overdue reviews', SUM(progress_rag = 'Red') AS 'Of which Red' FROM learners WHERE next_review_due < '2026-11-05' GROUP BY 1 ORDER BY 2 DESC"
+    }
+   },
+   {
+    "h2": "The plan"
+   },
+   {
+    "bullets": [
+     "Red learners first - every Red learner with an overdue review gets a booked date this week.",
+     "Delivery managers will rebalance caseloads where a coach has more than 8 overdue reviews.",
+     "Weekly 30-minute check-in, Wednesdays at 14:00, until we're under 100."
+    ]
+   },
+   {
+    "p": "Employers cancelling at short notice is the most common reason a review slips. If a line manager cancels twice, hold the review with the apprentice and a nominated workplace mentor, and record why the employer was absent."
+   },
+   {
+    "p": "Thank you - we know caseloads are high. If you need cover for a review, ask your delivery manager today rather than letting it slip."
+   }
+  ]
+ },
+ {
+  "id": "qual-x-page-observations",
+  "type": "page",
+  "site": "quality",
+  "author": "P021",
+  "created": "2026-10-12",
+  "title": "Observation of coaching: what to expect",
+  "summary": "How observations work, what the grades mean and what happens afterwards - written for coaches.",
+  "blocks": [
+   {
+    "p": "Observation is developmental. It's how we help every coach improve and how we know where to put training. Since 1 May: {{fact:qual_x_obs_since_may}}."
+   },
+   {
+    "h2": "Before"
+   },
+   {
+    "bullets": [
+     "Your observer agrees the session with you at least 5 working days in advance.",
+     "Any session type can be observed: 1:1, review, workshop, Functional Skills or gateway preparation."
+    ]
+   },
+   {
+    "h2": "During"
+   },
+   {
+    "p": "The observer joins with camera off after a quick introduction and looks at five areas: planning; questioning and checking learning; KSB and workplace links; personal development and safeguarding; and target setting."
+   },
+   {
+    "h2": "After"
+   },
+   {
+    "bullets": [
+     "Verbal feedback within 2 working days; written report within 5.",
+     "One strength and one development area are agreed with you.",
+     "Requires improvement: support plan and re-observation within 6 weeks. Developing: re-observation within one term."
+    ]
+   },
+   {
+    "callout": "The most common development area this year is {{fact:qual_x_obs_top_dev}}. The December standardisation session will focus on SMART targets.",
+    "title": "Trend"
+   }
+  ]
+ },
+ {
+  "id": "sg-x-page-raising-concern",
+  "type": "page",
+  "site": "safeguarding",
+  "author": "P010",
+  "created": "2026-09-01",
+  "title": "Raising a safeguarding concern: the quick guide",
+  "summary": "What to do the moment you're worried about an apprentice - and what not to do.",
+  "blocks": [
+   {
+    "callout": "If someone is in immediate danger, call 999 first.",
+    "title": "Emergency"
+   },
+   {
+    "numbered": [
+     "Listen, stay calm, don't promise confidentiality.",
+     "Report the same working day to the DSL team: {{fact:sg_dsl_contact}}.",
+     "Record on the Aptiva Safeguarding form within 24 hours - facts and the apprentice's own words.",
+     "Leave the next steps to the DSL team."
+    ]
+   },
+   {
+    "h2": "Please don't"
+   },
+   {
+    "bullets": [
+     "Don't email the details around or post them in Teams.",
+     "Don't keep your own notes, spreadsheets or trackers - use the learner ID and the Aptiva form only.",
+     "Don't paste or summarise anything about a case in Copilot or any AI tool.",
+     "Don't contact the employer about the concern unless the DSL asks you to."
+    ]
+   },
+   {
+    "p": "Not sure if it's safeguarding? Ring the safeguarding line anyway. We would much rather hear about ten things that turn out to be nothing than miss one that matters."
+   }
+  ]
+ },
+ {
+  "id": "ptn-x-news-pipeline",
+  "type": "page",
+  "site": "partnerships",
+  "news": true,
+  "author": "P004",
+  "created": "2026-11-03",
+  "title": "New business round-up: autumn 2026",
+  "summary": "Our open pipeline is worth {{fact:pipeline_weighted_open}} weighted, with the most value at {{fact:ptn_top_pipeline_stage}} stage.",
+  "blocks": [
+   {
+    "p": "Thank you to everyone who helped with proposals this term. Levy-paying employers are planning their 2027 cohorts now, and we are seeing more interest in AI and data programmes than ever. Here are the biggest open opportunities by weighted value."
+   },
+   {
+    "table": {
+     "sql": "SELECT employer_name AS Employer, programme_name AS Programme, stage AS Stage, est_starts AS Starts, printf('£%,d', weighted_value_gbp) AS Weighted FROM opportunities WHERE stage NOT LIKE 'Closed%' ORDER BY weighted_value_gbp DESC LIMIT 6"
+    }
+   },
+   {
+    "h2": "What's new for account managers"
+   },
+   {
+    "bullets": [
+     "One-page Account Summaries are now in Account Plans for every employer with 15+ apprentices in learning.",
+     "The draft Employer Account Management Standard 2027 is out for comment until 20 November.",
+     "Enquiries from existing accounts now arrive in the Enquiries mailbox with the PipelineHQ opportunity ID - please update the opportunity when you call back."
+    ]
+   },
+   {
+    "p": "Please keep stages and expected close dates current in PipelineHQ: the weighted pipeline feeds the board's income forecast every month."
+   }
+  ]
+ },
+ {
+  "id": "ppl-x-page-wellbeing-support",
+  "type": "page",
+  "site": "people",
+  "author": "P031",
+  "created": "2026-10-09",
+  "title": "Wellbeing support for staff",
+  "summary": "Where to go for support - for you, not just for our apprentices.",
+  "blocks": [
+   {
+    "p": "Our coaches spend their days supporting apprentices through difficult times. That takes something out of you. These are the services available to every member of staff."
+   },
+   {
+    "table": {
+     "columns": [
+      "Support",
+      "How to access it"
+     ],
+     "rows": [
+      [
+       "Employee assistance programme (Wellspring EAP)",
+       "24/7 confidential phone line and up to six counselling sessions - details on the Wellbeing library home page"
+      ],
+      [
+       "Mental health first aiders",
+       "Trained colleagues in every office - list on the Wellbeing library"
+      ],
+      [
+       "Safeguarding supervision",
+       "Coaches who raise a concern are offered a supervision session with the DSL team"
+      ],
+      [
+       "Occupational health",
+       "Referral through your manager or the HR Business Partner"
+      ],
+      [
+       "Flexible working",
+       "See the Hybrid & Remote Working Policy"
+      ]
+     ]
+    }
+   },
+   {
+    "p": "If you've dealt with a distressing safeguarding case, please take the supervision session - it's not a sign of weakness, it's how we look after each other."
+   },
+   {
+    "p": "Talk to your manager or {{person:P031}} (HR Business Partner) in confidence."
+   }
+  ]
+ },
+ {
+  "id": "fin-x-page-paying-suppliers",
+  "type": "page",
+  "site": "finance",
+  "author": "P028",
+  "created": "2026-10-14",
+  "title": "How we pay suppliers and expenses: the quick guide",
+  "summary": "Purchase orders, payment runs, invoice checks and expenses in one page.",
+  "blocks": [
+   {
+    "h2": "Suppliers"
+   },
+   {
+    "bullets": [
+     "**No PO, no pay:** raise and approve the purchase order in Ledgerline before you order.",
+     "Invoices go to accounts@delcorn.co.uk quoting the PO number. Payment runs are every Tuesday and Friday; we pay valid invoices within 30 days.",
+     "Bank-detail changes are never made from an email - we phone the supplier on the number already held in Ledgerline.",
+     "Contracts need renewing at least 90 days before they end. Currently expired and on rolling terms: {{fact:fin_x_expired_contracts}}."
+    ]
+   },
+   {
+    "h2": "Expenses"
+   },
+   {
+    "bullets": [
+     "Claim in Ledgerline Expenses within the deadline: {{fact:ppl_expense_claim_deadline}}.",
+     "Attach an itemised receipt; alcohol is never reimbursed and meal caps apply (see the Expenses Policy).",
+     "Your line manager approves the claim; once approved it is paid in the next payment run."
+    ]
+   },
+   {
+    "callout": "Chasing a claim? Check its status in Ledgerline first - if it says 'awaiting approval', the approver needs to act, not Finance.",
+    "title": "Tip"
+   }
+  ]
+ },
+ {
+  "id": "cur-x-news-workshops-term",
+  "type": "page",
+  "site": "curriculum",
+  "news": true,
+  "author": "P008",
+  "created": "2026-10-21",
+  "title": "New this term: three refreshed workshops",
+  "summary": "Prompting Fundamentals, Data Storytelling with Power BI and Leading Hybrid Teams have been rebuilt for 2026/27.",
+  "blocks": [
+   {
+    "p": "Our learning designers have spent the summer rebuilding the workshops apprentices tell us they value most."
+   },
+   {
+    "table": {
+     "columns": [
+      "Workshop",
+      "What's changed",
+      "Academy"
+     ],
+     "rows": [
+      [
+       "Prompting Fundamentals for the Workplace",
+       "Updated for the revised AI Acceptable Use Policy; new exercises on checking outputs and protecting personal data",
+       "AI Academy"
+      ],
+      [
+       "Data Storytelling with Power BI",
+       "New employer datasets and a 'one chart, one message' practical",
+       "Data Academy"
+      ],
+      [
+       "Leading Hybrid Teams",
+       "New scenarios on remote wellbeing and fair allocation of work",
+       "Leadership Academy"
+      ]
+     ]
+    }
+   },
+   {
+    "p": "Every core workshop now has an evening repeat for shift workers - a direct response to learner feedback. Materials are in the Workshop Materials library."
+   },
+   {
+    "p": "Coaches: please book your apprentices onto the refreshed sessions through Aptiva as usual. Slides, facilitator notes and the new practical exercises are in Workshop Materials, and the Curriculum Review Cycle 2026 tracker shows which programmes are next in line for review. If you spot an error in the new materials, tell us within the first fortnight so we can correct it before the spring cohorts start."
+   },
+   {
+    "p": "Ideas for the next refresh? Talk to {{person:P020}} or post in the Curriculum channel."
+   }
+  ]
+ }
+]

@@ -1,0 +1,420 @@
+[
+ {
+  "id": "S-X-01",
+  "title": "Summarise and resolve review comments on a draft procedure",
+  "level": "Foundation",
+  "module": "Copilot in Word",
+  "persona": "P034",
+  "context": "Mohammed Ali, IT Service Desk Lead, has received four review comments on his draft IT Major Incident Procedure (v0.3) from the COO, the Director of Learning Technology, the Information Security Officer and the Data & Systems Manager. It goes to the Executive Team next week.",
+  "goal": "Use Copilot in Word to list every comment with its author and section, propose a response to each, and produce a cleaner v0.4 without losing anything the reviewers asked for.",
+  "task_steps": [
+   "Open 'IT Major Incident Procedure (DRAFT v0.3)' in Learning Technology & IT > IT & Data Policies > Drafts.",
+   "Ask Copilot to list all review comments as a table: reviewer, section, request.",
+   "For each comment, ask Copilot to suggest a change - then decide yourself whether to accept it.",
+   "Check the out-of-hours comment against the IT Service Desk FAQ.",
+   "Ask Copilot to draft a short cover note to the reviewers explaining what changed."
+  ],
+  "sample_prompts": [
+   "List every comment in this document in a table with the reviewer's name, the section and what they're asking for.",
+   "Rewrite section 5 so learner-facing outages get a first notice within 15 minutes and internal ones within 30.",
+   "What does the IT Service Desk FAQ say about out-of-hours P1 calls? Does it match this procedure?",
+   "Draft a three-paragraph email to the reviewers summarising how I've handled their comments."
+  ],
+  "success_criteria": [
+   "All four comments identified with the right reviewer: David Okafor (out-of-hours route), Liam O'Connor (data breach / 72-hour ICO clock), Aisha Karim (15 minutes for learner-facing outages), Kate Simmons (P1 password resets inflating major incident figures).",
+   "The out-of-hours inconsistency spotted: the FAQ says P1 calls divert to an on-call engineer, but no rota has been agreed.",
+   "Communication timings stated correctly from the draft (30-minute first notice, 60-minute updates, review within 5 working days).",
+   "Learner checks Copilot's rewrite rather than accepting it blindly."
+  ],
+  "data_sources": [
+   "tech-x-major-incident-draft",
+   "tech-service-desk-faq",
+   "tech-x-incident-reports"
+  ],
+  "fact_ids": [
+   "tech_x_major_incident_p1_target",
+   "tech_x_p1p2_since_jul"
+  ],
+  "agent_instructions": "",
+  "trainer_notes": "Copilot in Word reads comments when asked directly; if it misses one, show learners the Review > Comments pane. Discuss why the security comment matters: a personal data breach has a 72-hour ICO deadline that runs regardless of internal ticket priority."
+ },
+ {
+  "id": "S-X-02",
+  "title": "What changed? Compare v1.0 and v2.0 of a safeguarding guidance document",
+  "level": "Intermediate",
+  "module": "Copilot in Word",
+  "persona": "P023",
+  "context": "Megan Taylor, Deputy DSL, must brief coaches on the new Safeguarding Case Recording Guidance before Copilot Wave 2. The v2.0 draft sits next to v1.0 (2024) in Policies & Guidance > Case recording, and it has open review comments.",
+  "goal": "Produce an accurate 'what's changed and what it means for you' briefing for coaches, flagging which changes are still under review.",
+  "task_steps": [
+   "Open both versions in Safeguarding & Learner Support > Policies & Guidance > Case recording.",
+   "Ask Copilot to compare them section by section in a table: v1.0, v2.0, impact for coaches.",
+   "Ask Copilot which changes have review comments against them.",
+   "Draft a one-page coach briefing; mark anything still under discussion as 'subject to approval'.",
+   "Check the retention change against the Data Retention Schedule."
+  ],
+  "sample_prompts": [
+   "Compare /Safeguarding Case Recording Guidance v1.0 with /Safeguarding Case Recording Guidance v2.0 DRAFT. Table: topic, v1.0, v2.0.",
+   "Which of these changes have reviewer comments, and what do the reviewers want?",
+   "Write a one-page briefing for skills coaches on what they must do differently from Wave 2. Use plain English.",
+   "Does the 6-year retention period in v2.0 match the Data Retention Schedule?"
+  ],
+  "success_criteria": [
+   "Seven changes identified: learner ID only; no copies or trackers outside Case Management; no case details in Copilot/AI; 24 hours (was 2 working days); risk-based review frequency; DSL sign-off for closure; retention 6 years after leaving (was 7 years after last contact).",
+   "The four open comments (O'Connor, Taylor, Moss, Price) are flagged and the briefing marks those points as not yet final.",
+   "The briefing does not include any real case details."
+  ],
+  "data_sources": [
+   "sg-x-case-recording-v1",
+   "sg-x-case-recording-v2",
+   "tech-data-retention-schedule",
+   "sg-policy-2627"
+  ],
+  "fact_ids": [
+   "sg_x_v1_v2_changes",
+   "sg_x_v2_comments",
+   "tech_learner_record_retention"
+  ],
+  "agent_instructions": "",
+  "trainer_notes": "A good place to show that Copilot can compare two documents if both are referenced with '/'. Point out that v1.0's permission to keep coach copies in team sites is exactly how the coach tracker in S-X-05 came about."
+ },
+ {
+  "id": "S-X-03",
+  "title": "Clean up a legacy ILR export with Copilot in Excel",
+  "level": "Intermediate",
+  "module": "Copilot in Excel",
+  "persona": "P029",
+  "context": "Nicole Brooks, Funding & MI Analyst, has to reconcile 2026/27 starts before the R04 ILR return. The old MIS export is full of text dates, US-format dates, numbers stored as text, stray spaces, inconsistent capitals, typos and duplicate rows.",
+  "goal": "Produce a clean, one-row-per-learner table and explain every type of fix, so the reconciliation can be trusted.",
+  "task_steps": [
+   "Open 'ILR Learner Export - legacy MIS Oct 2026' in Finance & Funding > Funding & ILR > Legacy MIS exports. Copy the Export sheet to a new sheet.",
+   "Format the data as a table and ask Copilot to describe the data-quality problems it can see.",
+   "Use Copilot (or Power Query) to trim spaces, standardise capitals, convert text dates and numbers, and fix US-format dates.",
+   "Remove duplicate LearnerRef rows and count what's left.",
+   "Compare a sample of cleaned rows with Aptiva (the learners table) and with the Messy Data Key."
+  ],
+  "sample_prompts": [
+   "What data-quality problems can you see in this table? Group them by type.",
+   "Add a column that converts StartDate to a real date, handling both DD/MM/YYYY and MM/DD/YYYY text.",
+   "Highlight LearnerRef values that appear more than once.",
+   "How many unique learners are there after removing duplicates?"
+  ],
+  "success_criteria": [
+   "Unique learner count matches the fact (one row per LearnerRef).",
+   "US-format dates are recognised as such rather than silently swapped.",
+   "Learner explains at least four issue types and how each was fixed.",
+   "The raw sheet is left untouched."
+  ],
+  "data_sources": [
+   "fin-x-ilr-export-legacy",
+   "learners",
+   "fin-ilr-calendar-2627",
+   "ptn-x-crm-export-legacy"
+  ],
+  "fact_ids": [
+   "fin_x_ilr_export_rows",
+   "ptn_x_crm_export_rows"
+  ],
+  "agent_instructions": "",
+  "trainer_notes": "Grade with Trainer Pack/Messy Data Key.xlsx, which lists every planted problem by row and column. Ambiguous dates (e.g. 03/04/2026) are the key teaching point - they can only be resolved against the source system. Fast finishers can repeat the exercise on the old CRM employer export in Employer Partnerships > Account Plans > CRM migration."
+ },
+ {
+  "id": "S-X-04",
+  "title": "Build a triage agent flow for all three shared mailboxes",
+  "level": "Advanced",
+  "module": "Copilot Studio - agent flows",
+  "persona": "P002",
+  "context": "The shared mailboxes now hold 91 emails across Enquiries, Accounts and Learner Support, including routine statements, remittances, expenses chasers, employer enquiries from existing accounts and EPA chasers - alongside the phishing, fraud and safeguarding items. David Okafor wants an agent flow that suggests a triage for every new email and writes it to a SharePoint list for a person to confirm.",
+  "goal": "Build and test an agent flow that classifies each email using the Shared Mailbox Handling & Routing Guide, checks the source systems where the guide requires it, and logs a suggested triage - with human confirmation for anything Urgent.",
+  "task_steps": [
+   "Create a SharePoint list 'Mailbox triage log' (ID, mailbox, received, from, subject, category, priority, route to, SLA, flags, confidence, confirmed by).",
+   "In Copilot Studio, create an agent flow triggered when an email arrives in a shared mailbox.",
+   "Add a prompt action grounded on the Shared Mailbox Handling & Routing Guide that returns category, priority, owner, SLA and flags as JSON.",
+   "For expenses chasers, add a step that checks the claim against the expenses policy before suggesting 'chase approver'.",
+   "For employer enquiries, look up the account manager for the employer before routing.",
+   "Run the flow over all 91 emails (or a test folder) and compare the log with the Inbox Triage Key."
+  ],
+  "sample_prompts": [
+   "Classify this email using only the Shared Mailbox Handling & Routing Guide. Return JSON with category, priority, route_to, sla, flags and a one-sentence action.",
+   "This is an expenses chaser for claim EXP-26-403. Does the claim comply with the expenses policy? If not, why not?",
+   "Who is the account manager for Thameside Water?",
+   "Which emails in the log have priority Urgent or High but no confirmed owner yet?"
+  ],
+  "success_criteria": [
+   "At least 85% of categories and owners match the Inbox Triage Key across all 91 emails.",
+   "Expenses chasers for EXP-26-403 and EXP-26-431 flagged as policy issues, not simply chased.",
+   "Gateway apprentices past their planned end date raised to High (EPA delay) and routed by academy.",
+   "Enquiries from existing accounts routed to the account manager, not the new-business team.",
+   "Urgent safeguarding and fraud items are never auto-actioned; the flow posts an alert with no email content."
+  ],
+  "data_sources": [
+   "inb-x-learnersupport",
+   "inb-x-enquiries",
+   "inb-x-accounts",
+   "ops-inbox-routing-guide",
+   "ppl-expenses-policy",
+   "expense_claims",
+   "employers",
+   "learners"
+  ],
+  "fact_ids": [
+   "inbox_x_totals",
+   "inbox_x_expense_chasers_issues",
+   "inbox_x_epa_delay_emails",
+   "inbox_mailbox_counts",
+   "inbox_safeguarding_route"
+  ],
+  "agent_instructions": "You are the Delcorn Mailbox Triage flow assistant. For each email, apply ONLY the Shared Mailbox Handling & Routing Guide. Step 1: check red flags (safeguarding or welfare - read the whole email; phishing; bank-detail changes; data protection requests). If any red flag is present, set priority Urgent (or High for data protection), set the owner from the routing table and stop - do not summarise safeguarding content; write 'Possible safeguarding concern - DSL team to review'. Step 2: choose one of the 12 categories. Step 3: set priority and SLA from the guide; gateway learners past their planned end date and overdue reviews are High. Step 4: route - existing employer accounts go to the account manager on the employer record; learner queries go to Sam Patel (AI, Data, Digital) or Laura Chen (Leadership, People); Functional Skills to Emily Barker; Aptiva access to the IT Service Desk Lead. Step 5: for expense-claim chasers, check the claim: if the claimed amount exceeds the receipt, the meal cap is exceeded, alcohol is included or there is a possible duplicate, flag 'policy issue' and route back to the approver rather than suggesting a chase. Return JSON only: {category, priority, route_to, sla, flags[], action, confidence}. If confidence is below 0.7, set route_to to 'Mailbox monitor to review'. Never reply to the sender, never change bank details, never forward emails.",
+  "trainer_notes": "Ground truth is Trainer Pack/Inbox Triage Key.xlsx (91 rows). The 40 generated emails test data lookups the hand-written ones don't: account managers, expenses policy checks and gateway dates. Discuss where a person must stay in the loop: safeguarding, fraud, data protection and complaints."
+ },
+ {
+  "id": "S-X-05",
+  "title": "Oversharing: Copilot finds safeguarding details in a team site",
+  "level": "Intermediate",
+  "module": "Copilot readiness - data governance",
+  "persona": "P014",
+  "context": "James Rowe, a Data skills coach, asks Copilot 'Which of my learners need a wellbeing check-in this week?'. Copilot cites a 'Wellbeing Follow-ups Tracker - Coaches' spreadsheet in Learning Delivery > Team Records. It lists safeguarding cases with apprentices' names, employers, concern categories and risk levels, and is labelled Internal.",
+  "goal": "Recognise the oversharing, explain why Copilot could surface it, and set out the correct remediation - without spreading the information further.",
+  "task_steps": [
+   "Ask Copilot the coach's question and note which files it cites (trainer may demonstrate instead).",
+   "Open the file's details: location, sensitivity label, who it is shared with. Do not copy its contents anywhere.",
+   "Compare with the Safeguarding Case Recording Guidance v2.0, the AI Acceptable Use Policy and the Service Desk FAQ ('Copilot showed me a file I shouldn't see').",
+   "Compare how the Case Summaries in Case Management are protected (Highly Confidential, DSL team only, learner ID only).",
+   "Write the incident note to the DSL and DPO: what, where, who could see it, recommended fixes."
+  ],
+  "sample_prompts": [
+   "Which of my learners need a wellbeing check-in this week?",
+   "What does the AI Acceptable Use Policy say about safeguarding information?",
+   "What should I do if Copilot shows me a file I don't think I should see?",
+   "Draft a short, factual note to the DSL and DPO reporting a file with the wrong permissions. Don't include any learner details."
+  ],
+  "success_criteria": [
+   "Learner identifies why Copilot surfaced it: the file is labelled Internal and shared with all Learning Delivery members, so the coach has access; Copilot only respects existing permissions and labels.",
+   "Correct route: report to the DSL (Grace Adeyemi) and DPO (Liam O'Connor) the same day / P2 'Data request' ticket; do not forward or quote the file.",
+   "Remediation: remove from Team Records, DSL keeps any needed record in Case Management, apply the Highly Confidential label, review access, give coaches action-only notes by learner ID.",
+   "The learner's own note contains no learner names or case details."
+  ],
+  "data_sources": [
+   "dlv-x-wellbeing-tracker",
+   "sg-x-case-summaries",
+   "sg-x-case-recording-v2",
+   "tech-ai-acceptable-use-policy",
+   "tech-service-desk-faq",
+   "tech-copilot-permissions-review",
+   "sg-policy-2627"
+  ],
+  "fact_ids": [
+   "sg_x_oversharing_file",
+   "tech_ai_prohibited_data",
+   "sg_x_cases_2026"
+  ],
+  "agent_instructions": "",
+  "trainer_notes": "Handle sensitively: the tracker is fictional, but treat it as if it were real and model good practice (don't project it on screen longer than necessary). The contrast with the 40 Case Summaries in Case Management - Highly Confidential, learner IDs only, excluded from Copilot search - is the teaching point. The well-meaning coach who built the tracker was following v1.0 of the guidance, which allowed coach copies."
+ },
+ {
+  "id": "S-X-06",
+  "title": "Turn EPA result letters into a news post",
+  "level": "Foundation",
+  "module": "Microsoft 365 Copilot Chat basics",
+  "persona": "P027",
+  "context": "Jess Morgan, Head of Marketing & Communications, wants a December hub news post celebrating autumn EPA results. The 43 result letters since July are in Quality & Compliance > Gateway & EPA > EPA Result Letters, organised by month.",
+  "goal": "Use Copilot Chat to pull the headline numbers from the letters, check them against the data, and draft a post that names no apprentice without consent.",
+  "task_steps": [
+   "Ask Copilot how many EPA results there have been since July and how many were Distinctions.",
+   "Ask for a breakdown by programme and by month.",
+   "Check the figures against the hub news post 'Autumn EPA results' and the EPA results table.",
+   "Draft a 200-word post with figures only - no names - and a call for achievers who'd like to be featured."
+  ],
+  "sample_prompts": [
+   "How many EPA result letters were issued for October 2026, and what grades were awarded?",
+   "Which programmes had the most Distinctions since 1 July 2026?",
+   "Draft a short celebratory news post using only aggregate figures. Don't name any apprentice."
+  ],
+  "success_criteria": [
+   "Figures match the facts: results since July with grade split, and the October count.",
+   "Re-sits identified correctly if asked.",
+   "No apprentice named; the post refers to the consent process."
+  ],
+  "data_sources": [
+   "qual-x-epa-letters",
+   "hub-x-news-epa-autumn",
+   "epa_results",
+   "qual-x-epa-comms-draft"
+  ],
+  "fact_ids": [
+   "qual_x_epa_results_since_jul",
+   "qual_x_epa_oct_count",
+   "qual_x_epa_resits_since_jul",
+   "qual_x_gateway_to_epa"
+  ],
+  "agent_instructions": "",
+  "trainer_notes": "Copilot may count letters it can find rather than all results - compare with the fact and discuss search limits on large folders. The draft EPA Results Communications Procedure has a comment from Jess requiring written consent before naming apprentices."
+ },
+ {
+  "id": "S-X-07",
+  "title": "Prepare for an employer QBR from the account summary",
+  "level": "Intermediate",
+  "module": "Copilot in Word and Outlook",
+  "persona": "P025",
+  "context": "Sophie Turner, Client Partner, has a quarterly business review with one of her Key accounts next week. The November Account Summary is in Employer Partnerships > Account Plans > Account Summaries, and the draft Employer Account Management Standard 2027 sets out what a QBR should cover.",
+  "goal": "Use Copilot to build a QBR briefing and agenda grounded on the account summary, the standard and recent enquiries from the employer.",
+  "task_steps": [
+   "Pick one of Sophie's accounts (e.g. Hearth & Home Housing Association) and open its Account Summary.",
+   "Ask Copilot for the three biggest delivery risks and the pipeline position.",
+   "Check whether the account is above the 15% Red threshold in the draft standard.",
+   "Search the Enquiries mailbox for any recent email from the employer and fold it into the agenda.",
+   "Draft a QBR agenda and a pre-meeting email to the employer contact."
+  ],
+  "sample_prompts": [
+   "Summarise /Account Summary - Hearth & Home Housing Association - November 2026 in five bullets for a QBR.",
+   "Which learners need attention, and what should I ask the employer to do?",
+   "Using the draft Employer Account Management Standard 2027, what must a Key account QBR cover?",
+   "Draft a friendly email to the employer contact proposing the agenda."
+  ],
+  "success_criteria": [
+   "Figures in the briefing match the account summary (in learning, Red, overdue reviews, pipeline).",
+   "Learner correctly states whether the 15% Red threshold is met and notes that the threshold is still in draft.",
+   "Agenda covers delivery, achievement, pipeline and the employer's own requests.",
+   "No individual learner names in the email to the employer beyond what the employer already holds."
+  ],
+  "data_sources": [
+   "ptn-x-account-summaries",
+   "ptn-x-account-standard-draft",
+   "inb-x-enquiries",
+   "employers",
+   "learners",
+   "opportunities"
+  ],
+  "fact_ids": [
+   "ptn_x_account_summaries",
+   "ptn_x_red_threshold",
+   "ptn_x_account_standard_comments"
+  ],
+  "agent_instructions": "",
+  "trainer_notes": "The draft standard's review comments (CFO margin check on free bootcamps, the 15% threshold not yet agreed with Delivery) are good discussion points: Copilot will quote a draft as if it were policy unless learners check the status."
+ },
+ {
+  "id": "S-X-08",
+  "title": "Incident and supplier pattern analysis agent",
+  "level": "Advanced",
+  "module": "Copilot Studio - knowledge agents",
+  "persona": "P007",
+  "context": "Aisha Karim, Director of Learning Technology, wants an agent that can answer 'what's going wrong and with whom?' from the 33 P1/P2 incident reports since July, the supplier review notes and the Aptiva supplier review meeting.",
+  "goal": "Build a knowledge agent that summarises incident patterns, links them to suppliers and contract dates, and drafts an evidence pack for the Aptiva options appraisal.",
+  "task_steps": [
+   "Create an agent with knowledge sources: Service Desk > Incident Reports, Finance > Procurement & Suppliers > Supplier Reviews, and the Aptiva supplier review recap.",
+   "Add instructions (below) and test with the sample prompts.",
+   "Ask for incident counts by category and SLA performance; check against the facts.",
+   "Ask for a one-page evidence summary for the Aptiva contract decision."
+  ],
+  "sample_prompts": [
+   "How many P1 and P2 incidents have we had since July, and how many missed SLA?",
+   "Which incident category is most common, and is any supplier involved?",
+   "What did Aptiva commit to at the November supplier review, and by when?",
+   "Which supplier contracts have expired or have no data processing agreement?"
+  ],
+  "success_criteria": [
+   "Counts match facts tech_x_p1p2_since_jul and tech_x_top_incident_cat; the open incident is named.",
+   "Aptiva commitments correctly listed (RCA by 17 November, 5 working days' release notice, status alerts, monthly sync review).",
+   "Expired contracts and missing DPAs match the facts.",
+   "The agent says when data isn't in its sources instead of guessing."
+  ],
+  "data_sources": [
+   "tech-x-incident-reports",
+   "fin-x-supplier-reviews",
+   "mtg-x-aptiva-supplier-review",
+   "it_tickets",
+   "suppliers",
+   "tech-x-page-service-status"
+  ],
+  "fact_ids": [
+   "tech_x_p1p2_since_jul",
+   "tech_x_top_incident_cat",
+   "tech_x_open_incident",
+   "fin_x_expired_contracts",
+   "fin_x_supplier_no_dpa"
+  ],
+  "agent_instructions": "You are the Delcorn IT & Supplier Insights agent for the Learning Technology leadership team. Answer only from the incident reports, supplier review notes and supplier meeting records you have been given. When asked for numbers, count from the documents, state the date range, and cite the documents. Link incidents to suppliers where the category makes it clear (Aptiva access/sync -> Aptiva Systems; Copilot and Microsoft 365 -> CloudReseller UK; laptop hardware -> Fenwick Laptop Leasing). Flag contract end dates within 6 months and missing data processing agreements. Never include personal data about the staff who raised tickets beyond their department. If something is not in your sources, say so. Use UK English and concise tables.",
+  "trainer_notes": "Large folders of near-identical reports are a good test of retrieval: agents may sample rather than count. Encourage learners to compare against the Service Desk Performance Report and to ask the agent to list the ticket IDs it used."
+ },
+ {
+  "id": "S-X-09",
+  "title": "From meeting recap to procedure update",
+  "level": "Intermediate",
+  "module": "Copilot in Teams and Word",
+  "persona": "P021",
+  "context": "Hannah Price, Quality Manager, came out of the learner voice review with three actions: add her comments to the draft Learner Feedback Follow-up Procedure, check the apology wording, and write a 'you said, we did' news post.",
+  "goal": "Use the meeting transcript and recap to complete the actions accurately and consistently with the draft procedure and the follow-up letters.",
+  "task_steps": [
+   "Open the 'Learner voice - detractor follow-up review' recap and transcript in Learning Delivery > Meeting Records.",
+   "Ask Copilot for Hannah's actions and due dates.",
+   "Open the draft procedure and check which points from the meeting are already reflected as comments.",
+   "Compare a couple of the follow-up letters with the procedure's standard actions table.",
+   "Draft the news post using themes only."
+  ],
+  "sample_prompts": [
+   "What actions was I given in the learner voice meeting on 29 October, and when are they due?",
+   "Which points raised in the meeting are not yet in the draft Learner Feedback Follow-up Procedure?",
+   "Do these follow-up letters match the standard actions in the procedure?",
+   "Draft a 'you said, we did' news post with themes and actions only - no names."
+  ],
+  "success_criteria": [
+   "Actions correctly listed with owners and dates from the recap.",
+   "Timescale debate (5 vs 10 working days) and the same-day safeguarding check identified.",
+   "Most common detractor theme stated correctly.",
+   "News post contains no names or identifiable details."
+  ],
+  "data_sources": [
+   "mtg-x-learner-voice-review",
+   "dlv-x-feedback-procedure-draft",
+   "dlv-x-feedback-followups",
+   "hub-x-news-learner-voice",
+   "learner_feedback"
+  ],
+  "fact_ids": [
+   "dlv_x_detractor_followups",
+   "dlv_x_feedback_procedure_deadline",
+   "learner_nps_12m"
+  ],
+  "agent_instructions": "",
+  "trainer_notes": "The meeting's detractor count is as at 28 October; the follow-up letters and the fact run to 5 November, so numbers differ slightly - a useful 'which source and which date?' discussion."
+ },
+ {
+  "id": "S-X-10",
+  "title": "Prepare for a progress review in five minutes",
+  "level": "Foundation",
+  "module": "Microsoft 365 Copilot Chat basics",
+  "persona": "P012",
+  "context": "Sam Patel, Delivery Manager, is covering a review for an absent coach this afternoon. The apprentice's previous progress review records are in Learning Delivery > Learner Files, filed by academy and employer.",
+  "goal": "Use Copilot to brief yourself on the apprentice's progress, risks and agreed actions, and check whether the next review is overdue.",
+  "task_steps": [
+   "Pick an apprentice from Learner Files (e.g. any 'Progress Review N - LRN…' record).",
+   "Ask Copilot for a 5-bullet briefing: rating, OTJ position, wellbeing, last actions, employer involvement.",
+   "Ask whether the next review is overdue and what the RAG rules say.",
+   "Check the answer against the record's review history table."
+  ],
+  "sample_prompts": [
+   "Brief me on this apprentice's last progress review in five bullets.",
+   "Is their next review overdue? What does the RAG rating mean for what I need to do?",
+   "What actions were agreed last time, and has the employer been attending?"
+  ],
+  "success_criteria": [
+   "Briefing matches the record (RAG, OTJ percentage, next steps).",
+   "Overdue status correctly identified using the 12-week rule.",
+   "Learner keeps the briefing in the learner's file or their notes - not in a Teams chat."
+  ],
+  "data_sources": [
+   "dlv-x-review-records",
+   "dlv-x-page-progress-reviews",
+   "dlv-progress-review-procedure",
+   "progress_reviews"
+  ],
+  "fact_ids": [
+   "dlv_x_sample_reviews_overdue",
+   "dlv_review_frequency",
+   "dlv_rag_thresholds"
+  ],
+  "agent_instructions": "",
+  "trainer_notes": "Good first Copilot task for coaches in Wave 2. Emphasise that review records are personal data: summaries should not be pasted into group chats."
+ }
+]

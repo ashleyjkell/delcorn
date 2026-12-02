@@ -1,0 +1,437 @@
+[
+ {
+  "id": "mtg-x-aptiva-supplier-review",
+  "type": "meeting",
+  "title": "Aptiva Systems - quarterly supplier review (Q2 2026/27)",
+  "organiser": "P007",
+  "attendees": [
+   "P035",
+   "P034",
+   "P030",
+   {
+    "name": "Owen Pritchard",
+    "email": "owen.pritchard@aptivasystems.co.uk"
+   }
+  ],
+  "start": "2026-11-03T10:00",
+  "duration": 60,
+  "location": "Microsoft Teams Meeting",
+  "site": "tech",
+  "classification": "Confidential",
+  "tags": [
+   "supplier review",
+   "Aptiva",
+   "sync",
+   "contract"
+  ],
+  "summary": "Quarterly review with Aptiva Systems: sync failures after releases, root-cause report for the 22 September outage, release-notice commitments and the road to the July 2027 contract end.",
+  "agenda": [
+   "Service performance since August",
+   "22 September sync outage - root cause",
+   "Release management",
+   "Copilot and data access",
+   "Contract and renewal timeline",
+   "AOB"
+  ],
+  "transcript": [
+   {
+    "from": "P007",
+    "text": "Morning everyone. Owen, thanks for joining. Kate, Mohammed and Peter are with me. Shall we just go straight into performance?"
+   },
+   {
+    "from": {
+     "name": "Owen Pritchard",
+     "email": "owen.pritchard@aptivasystems.co.uk"
+    },
+    "text": "Morning, yes, that's fine. I've got our uptime figures if that helps - we're showing 99.8 per cent for the quarter."
+   },
+   {
+    "from": "P034",
+    "text": "Uptime's fine, that's not really our problem. It's sync. We've had {{sql:SELECT COUNT(*) FROM it_tickets WHERE category = 'Aptiva access / sync' AND opened >= '2026-08-01'}} Aptiva access or sync tickets on our service desk since the start of August, and {{sql:SELECT COUNT(*) FROM it_tickets WHERE category = 'Aptiva access / sync' AND opened >= '2026-08-01' AND priority IN ('P1','P2')}} of those were P1 or P2."
+   },
+   {
+    "from": {
+     "name": "Owen Pritchard",
+     "email": "owen.pritchard@aptivasystems.co.uk"
+    },
+    "text": "Okay. Are those all sync, or is that including password resets?"
+   },
+   {
+    "from": "P034",
+    "text": "It's the access and sync category, so a few will be log-ins. But the big ones are evidence and OTJ entries not saving. Coaches sign a review, it looks fine, and the next day the signature's gone."
+   },
+   {
+    "from": "P035",
+    "text": "And that matters for funding. If a review isn't signed in Aptiva, it doesn't exist as far as the auditors are concerned."
+   },
+   {
+    "from": {
+     "name": "Owen Pritchard",
+     "email": "owen.pritchard@aptivasystems.co.uk"
+    },
+    "text": "Understood. I, er - sorry, I've lost my notes for a second - right. The 22 September incident. We've got a draft root-cause report. It was the release on the 21st: a change to the sync queue that didn't handle retries properly when a session timed out."
+   },
+   {
+    "from": "P007",
+    "text": "When can we have that report in writing? We were told end of October."
+   },
+   {
+    "from": {
+     "name": "Owen Pritchard",
+     "email": "owen.pritchard@aptivasystems.co.uk"
+    },
+    "text": "I'll be honest, it's stuck in our legal review. I can commit to the seventeenth of November."
+   },
+   {
+    "from": "P007",
+    "text": "Okay. Seventeenth November, and I'd like it to include which of our records were affected, not just the technical cause."
+   },
+   {
+    "from": "P035",
+    "text": "We re-queued about four hundred records ourselves. I'd like Aptiva to confirm that list is complete."
+   },
+   {
+    "from": {
+     "name": "Owen Pritchard",
+     "email": "owen.pritchard@aptivasystems.co.uk"
+    },
+    "text": "That's fair. I'll get the engineering team to cross-check against your list."
+   },
+   {
+    "from": "P034",
+    "text": "Can I raise release notes? We found out about the 21 September release when it broke. We need notice."
+   },
+   {
+    "from": {
+     "name": "Owen Pritchard",
+     "email": "owen.pritchard@aptivasystems.co.uk"
+    },
+    "text": "We publish release notes on the customer portal."
+   },
+   {
+    "from": "P034",
+    "text": "On the day of the release, though. We want five working days, and a test window."
+   },
+   {
+    "from": {
+     "name": "Owen Pritchard",
+     "email": "owen.pritchard@aptivasystems.co.uk"
+    },
+    "text": "Five working days for major releases I can agree. Hotfixes might be shorter."
+   },
+   {
+    "from": "P007",
+    "text": "Fine, five working days for anything that touches sync or e-signatures, and you tell us when a hotfix goes in. And can we subscribe to the status page alerts? Mohammed's team only find out from coaches."
+   },
+   {
+    "from": {
+     "name": "Owen Pritchard",
+     "email": "owen.pritchard@aptivasystems.co.uk"
+    },
+    "text": "Yes - I'll send the subscription link today. It can go to a distribution list."
+   },
+   {
+    "from": "P034",
+    "text": "Send it to the service desk address, please."
+   },
+   {
+    "from": "P035",
+    "text": "Next item. Copilot. From Monday our delivery managers have Copilot. Aptiva data doesn't flow into Microsoft 365, and we want to keep it that way for now, especially the safeguarding module."
+   },
+   {
+    "from": {
+     "name": "Owen Pritchard",
+     "email": "owen.pritchard@aptivasystems.co.uk"
+    },
+    "text": "There's a Graph connector on our roadmap for next year, but it's opt-in. Nothing changes unless you switch it on."
+   },
+   {
+    "from": "P035",
+    "text": "Good. And if we ever do, the safeguarding module stays out. That's a hard line from Grace and Liam."
+   },
+   {
+    "from": "P007",
+    "text": "Peter, contract?"
+   },
+   {
+    "from": "P030",
+    "text": "Annual spend is {{sql:SELECT printf('£%,d', annual_spend_gbp) FROM suppliers WHERE supplier_id = 'SUP01'}}, contract ends {{sql:SELECT strftime('%d/%m/%Y', contract_end) FROM suppliers WHERE supplier_id = 'SUP01'}}. Under the procurement policy we start renewal at least 90 days out, but at this value it's a CEO and CFO decision and probably a formal tender. So we should be doing an options appraisal by May."
+   },
+   {
+    "from": "P007",
+    "text": "Yes. Owen, I'll be straight with you - the sync problems will be part of that appraisal."
+   },
+   {
+    "from": {
+     "name": "Owen Pritchard",
+     "email": "owen.pritchard@aptivasystems.co.uk"
+    },
+    "text": "Understood. I'd rather fix them before May than talk about them in May."
+   },
+   {
+    "from": "P007",
+    "text": "Then let's agree we review sync tickets monthly rather than quarterly until the end of January. Kate, can you send Owen the numbers on the first Monday of each month?"
+   },
+   {
+    "from": "P035",
+    "text": "Will do."
+   },
+   {
+    "from": "P007",
+    "text": "Anything else? No? Thanks Owen. Mohammed, can you update the supplier review note in Finance's folder with what we agreed."
+   },
+   {
+    "from": "P034",
+    "text": "Yep, I'll do it this afternoon."
+   }
+  ],
+  "recap": {
+   "summary": "Aisha Karim led the quarterly review with Aptiva Systems. Uptime was 99.8% but Delcorn logged {{sql:SELECT COUNT(*) FROM it_tickets WHERE category = 'Aptiva access / sync' AND opened >= '2026-08-01'}} Aptiva access/sync tickets since 1 August ({{sql:SELECT COUNT(*) FROM it_tickets WHERE category = 'Aptiva access / sync' AND opened >= '2026-08-01' AND priority IN ('P1','P2')}} P1/P2), mostly records and e-signatures not saving. Aptiva will send the written root-cause report for the 22 September outage by 17 November, give 5 working days' notice of releases touching sync or e-signatures, and share status-page alerts. Sync tickets will be reviewed monthly until the end of January. The contract ends {{sql:SELECT strftime('%d/%m/%Y', contract_end) FROM suppliers WHERE supplier_id = 'SUP01'}}; an options appraisal starts by May 2027.",
+   "topics": [
+    {
+     "title": "Service performance",
+     "t": "00:01:30",
+     "text": "Uptime 99.8%. {{sql:SELECT COUNT(*) FROM it_tickets WHERE category = 'Aptiva access / sync' AND opened >= '2026-08-01'}} access/sync tickets since August; signed reviews and OTJ entries not saving put funding evidence at risk."
+    },
+    {
+     "title": "22 September outage",
+     "t": "00:06:10",
+     "text": "Caused by the 21 September release (sync queue retries). Written RCA delayed by Aptiva legal review; now due 17 November, including a confirmed list of affected records (Delcorn re-queued about 400)."
+    },
+    {
+     "title": "Release management",
+     "t": "00:11:40",
+     "text": "5 working days' notice for releases touching sync or e-signatures; hotfixes notified when deployed; status-page alerts to the service desk mailbox."
+    },
+    {
+     "title": "Copilot and data access",
+     "t": "00:16:20",
+     "text": "No Aptiva data flows into Microsoft 365. Any future Graph connector is opt-in and would exclude the safeguarding module."
+    },
+    {
+     "title": "Contract",
+     "t": "00:19:00",
+     "text": "Contract ends July 2027; CEO/CFO approval and likely formal tender. Options appraisal by May 2027; sync performance will be a factor."
+    }
+   ],
+   "decisions": [
+    "Sync tickets reviewed monthly with Aptiva until 31 January 2027.",
+    "Releases affecting sync or e-signatures need 5 working days' notice.",
+    "Aptiva safeguarding module stays out of any Microsoft 365 / Copilot integration."
+   ],
+   "actions": [
+    {
+     "action": "Send written root-cause report for the 22 September outage, incl. affected records",
+     "owner": "Owen Pritchard (Aptiva)",
+     "due": "2026-11-17"
+    },
+    {
+     "action": "Send status-page subscription link for the service desk mailbox",
+     "owner": "Owen Pritchard (Aptiva)",
+     "due": "2026-11-03"
+    },
+    {
+     "action": "Send monthly sync ticket figures to Aptiva (first Monday of each month)",
+     "owner": "P035",
+     "due": "2026-12-07"
+    },
+    {
+     "action": "Update the Aptiva supplier review note with the agreed actions",
+     "owner": "P034",
+     "due": "2026-11-03"
+    },
+    {
+     "action": "Start options appraisal for the Aptiva contract",
+     "owner": "P007",
+     "due": "2027-05-01"
+    }
+   ]
+  }
+ },
+ {
+  "id": "mtg-x-learner-voice-review",
+  "type": "meeting",
+  "title": "Learner voice - detractor follow-up review",
+  "organiser": "P009",
+  "attendees": [
+   "P012",
+   "P013",
+   "P021",
+   "P023"
+  ],
+  "start": "2026-10-29T15:00",
+  "duration": 45,
+  "location": "Microsoft Teams Meeting",
+  "site": "delivery",
+  "classification": "Internal",
+  "tags": [
+   "learner voice",
+   "NPS",
+   "detractors",
+   "procedure"
+  ],
+  "summary": "Delivery and Quality leads review detractor survey responses since July, the follow-up letters and the draft Learner Feedback Follow-up Procedure.",
+  "agenda": [
+   "Detractor numbers and themes since July",
+   "Follow-up letters - progress",
+   "Draft procedure: timescales and safeguarding check",
+   "Evening workshop repeats",
+   "AOB"
+  ],
+  "transcript": [
+   {
+    "from": "P009",
+    "text": "Right, I think we're all here. Megan, you're on mute - there you go. Thanks for making time. Laura, do you want to start with the numbers?"
+   },
+   {
+    "from": "P013",
+    "text": "Sure. Since the first of July we've had {{sql:SELECT COUNT(*) FROM learner_feedback f JOIN learners l USING(learner_id) WHERE f.nps_category = 'Detractor' AND f.response_date BETWEEN '2026-07-01' AND '2026-10-28' AND l.status IN ('Active','Break in learning','Gateway','EPA')}} detractor responses from apprentices who are still in learning. That's scores of six or below."
+   },
+   {
+    "from": "P009",
+    "text": "And themes?"
+   },
+   {
+    "from": "P013",
+    "text": "The biggest one, which surprised me a bit, is 'the programme doesn't match my role' - {{sql:SELECT COUNT(*) FROM learner_feedback f JOIN learners l USING(learner_id) WHERE f.nps_category = 'Detractor' AND f.response_date BETWEEN '2026-07-01' AND '2026-10-28' AND l.status IN ('Active','Break in learning','Gateway','EPA') AND f.comment LIKE 'I did not feel the programme%'}} of them. Then 'my manager doesn't give me time for off-the-job' - {{sql:SELECT COUNT(*) FROM learner_feedback f JOIN learners l USING(learner_id) WHERE f.nps_category = 'Detractor' AND f.response_date BETWEEN '2026-07-01' AND '2026-10-28' AND l.status IN ('Active','Break in learning','Gateway','EPA') AND f.comment LIKE 'My manager%'}}."
+   },
+   {
+    "from": "P012",
+    "text": "The programme-fit ones are mostly people who were enrolled by their employer without much of a conversation. We see it a lot in the Data Academy."
+   },
+   {
+    "from": "P021",
+    "text": "That's an initial assessment issue as much as a delivery one. I'd like to look at those at Quality Committee."
+   },
+   {
+    "from": "P009",
+    "text": "Agreed. Sam, letters - where are we?"
+   },
+   {
+    "from": "P012",
+    "text": "We're sending a personal letter to every detractor still on programme, quoting their comment and saying what we'll do. Laura and I split them by academy. Most are out within ten working days of the response."
+   },
+   {
+    "from": "P021",
+    "text": "Ten working days is my first comment on the draft procedure, actually. Someone's just told us they're unhappy and we wait two weeks? The Complaints Policy acknowledges in three."
+   },
+   {
+    "from": "P013",
+    "text": "I hear that, but some of these need a call with the employer before we can say anything useful. Five days would mean sending a holding letter, then another letter."
+   },
+   {
+    "from": "P021",
+    "text": "A holding letter isn't a bad thing."
+   },
+   {
+    "from": "P009",
+    "text": "Let's not decide it here. Hannah, put it as a comment on the draft and we'll take it to Quality Committee. Megan?"
+   },
+   {
+    "from": "P023",
+    "text": "Mine's the safeguarding check. When you read these in bulk, one line about home life is easy to miss. I'd like 'read for safeguarding first' as step one, and any concern straight to Grace or me the same day, before a letter goes."
+   },
+   {
+    "from": "P012",
+    "text": "That's fair. We had one in the summer that was borderline - we did pass it on, but it was day three."
+   },
+   {
+    "from": "P023",
+    "text": "Same day, please. Even if it turns out to be nothing."
+   },
+   {
+    "from": "P009",
+    "text": "Agreed, that goes in. Laura, I also want the OTJ ones led by the delivery manager, not the coach, when the learner's Red. Coaches don't have the clout with employers."
+   },
+   {
+    "from": "P013",
+    "text": "Okay. That's more calls for Sam and me, but I agree."
+   },
+   {
+    "from": "P013",
+    "text": "Can I raise one more thing? The template apologises. If any of these turn into formal complaints, does that look like we've admitted fault?"
+   },
+   {
+    "from": "P021",
+    "text": "Apologising for someone's experience isn't admitting liability. But let me check the wording against the Complaints Policy before we lock it."
+   },
+   {
+    "from": "P009",
+    "text": "Good. Evening workshops - Sam?"
+   },
+   {
+    "from": "P012",
+    "text": "Curriculum have confirmed every core workshop has an evening repeat from November. That covers the shift workers."
+   },
+   {
+    "from": "P009",
+    "text": "Brilliant. Jess wants a 'you said, we did' news post next week - Hannah, can you write it? Themes and actions only, no names, obviously."
+   },
+   {
+    "from": "P021",
+    "text": "Yes, I'll draft it for Monday."
+   },
+   {
+    "from": "P009",
+    "text": "Okay. So: comments on the draft by the sixth, I'll take a revised version to Quality Committee in December. Thanks all."
+   }
+  ],
+  "recap": {
+   "summary": "Rachel Moss led a review of detractor feedback. Since 1 July there were {{sql:SELECT COUNT(*) FROM learner_feedback f JOIN learners l USING(learner_id) WHERE f.nps_category = 'Detractor' AND f.response_date BETWEEN '2026-07-01' AND '2026-10-28' AND l.status IN ('Active','Break in learning','Gateway','EPA')}} detractor responses from apprentices still in learning; the top themes were programme fit ({{sql:SELECT COUNT(*) FROM learner_feedback f JOIN learners l USING(learner_id) WHERE f.nps_category = 'Detractor' AND f.response_date BETWEEN '2026-07-01' AND '2026-10-28' AND l.status IN ('Active','Break in learning','Gateway','EPA') AND f.comment LIKE 'I did not feel the programme%'}}) and lack of off-the-job time ({{sql:SELECT COUNT(*) FROM learner_feedback f JOIN learners l USING(learner_id) WHERE f.nps_category = 'Detractor' AND f.response_date BETWEEN '2026-07-01' AND '2026-10-28' AND l.status IN ('Active','Break in learning','Gateway','EPA') AND f.comment LIKE 'My manager%'}}). Personal follow-up letters are going to every detractor. Reviewers' points on the draft Learner Feedback Follow-up Procedure: Hannah Price wants 5 not 10 working days; Megan Taylor wants a same-day safeguarding check as step one; delivery managers will lead OTJ conversations for Red learners; the apology wording will be checked against the Complaints Policy.",
+   "topics": [
+    {
+     "title": "Numbers and themes",
+     "t": "00:00:40",
+     "text": "{{sql:SELECT COUNT(*) FROM learner_feedback f JOIN learners l USING(learner_id) WHERE f.nps_category = 'Detractor' AND f.response_date BETWEEN '2026-07-01' AND '2026-10-28' AND l.status IN ('Active','Break in learning','Gateway','EPA')}} detractors since July; programme fit is the largest theme, mainly employer-led enrolments."
+    },
+    {
+     "title": "Follow-up letters",
+     "t": "00:03:20",
+     "text": "Letters quote the comment and the action; most sent within 10 working days."
+    },
+    {
+     "title": "Draft procedure",
+     "t": "00:04:30",
+     "text": "Timescale (5 vs 10 working days) to go to Quality Committee; same-day safeguarding check added; DM leads OTJ follow-up for Red learners; apology wording to be checked."
+    },
+    {
+     "title": "Evening repeats",
+     "t": "00:09:10",
+     "text": "Every core workshop has an evening repeat from November."
+    }
+   ],
+   "decisions": [
+    "Safeguarding check becomes step one of the procedure; concerns go to the DSL team the same day.",
+    "Delivery managers lead OTJ follow-ups for Red learners.",
+    "Timescale decision deferred to the December Quality Committee."
+   ],
+   "actions": [
+    {
+     "action": "Add review comments to the draft procedure",
+     "owner": "P021",
+     "due": "2026-11-06"
+    },
+    {
+     "action": "Check apology wording in the template against the Complaints Policy",
+     "owner": "P021",
+     "due": "2026-11-06"
+    },
+    {
+     "action": "Draft 'You said, we did' hub news post (themes only, no names)",
+     "owner": "P021",
+     "due": "2026-11-02"
+    },
+    {
+     "action": "Review programme-fit detractors as an initial assessment issue at Quality Committee",
+     "owner": "P021",
+     "due": "2026-12-10"
+    },
+    {
+     "action": "Take revised procedure to Quality Committee",
+     "owner": "P009",
+     "due": "2026-12-10"
+    }
+   ]
+  }
+ }
+]

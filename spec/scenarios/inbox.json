@@ -5,7 +5,7 @@
   "level": "Foundation",
   "module": "Copilot in Outlook",
   "persona": "P037",
-  "context": "Isabel Hart monitors learnersupport@delcorn.co.uk. After a busy week and a weekend, there are 18 unread emails at 09:00 on Thursday 5 November - password resets, review requests, a complaint, a subject access request and, somewhere in there, things that can't wait.",
+  "context": "Isabel Hart monitors learnersupport@delcorn.co.uk. After a busy week and a weekend, there are 32 emails waiting at 09:00 on Thursday 5 November - password resets, review requests, a complaint, a subject access request and, somewhere in there, things that can't wait.",
   "goal": "Use Copilot to summarise and sort the Learner Support mailbox, then apply the Shared Mailbox Handling & Routing Guide to produce a correct triage list - spotting the Urgent items first.",
   "task_steps": [
    "Open the Learner Support folder (Communications/Shared Mailboxes/Learner Support) and the Shared Mailbox Handling & Routing Guide.",

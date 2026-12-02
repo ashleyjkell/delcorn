@@ -3,7 +3,7 @@
   "id": "inbox_mailbox_counts",
   "category": "Inbox triage",
   "question": "How many emails are in each shared mailbox in the triage exercise?",
-  "answer": "51 in total: Enquiries 18, Accounts 15, Learner Support 18",
+  "answer": "91 in total: Enquiries 31, Accounts 28, Learner Support 32 (51 hand-written - Enquiries 18, Accounts 15, Learner Support 18 - plus 40 generated from Aptiva, PipelineHQ and Ledgerline records)",
   "sources": [
    "inb-enq-01",
    "inb-acc-01",

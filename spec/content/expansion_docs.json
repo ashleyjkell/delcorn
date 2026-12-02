@@ -1,0 +1,849 @@
+[
+ {
+  "id": "tech-x-major-incident-draft",
+  "type": "docx",
+  "title": "IT Major Incident Procedure (DRAFT v0.3)",
+  "site": "tech",
+  "library": "IT & Data Policies",
+  "folder": "Drafts",
+  "category": "Procedure",
+  "author": "P034",
+  "owner": "P007",
+  "modified_by": "P034",
+  "created": "2026-10-12",
+  "modified": "2026-11-03",
+  "version": "0.3",
+  "status": "Draft",
+  "review_date": "2027-11-30",
+  "classification": "Internal",
+  "tags": [
+   "major incident",
+   "P1",
+   "service desk",
+   "communications",
+   "draft"
+  ],
+  "summary": "Draft procedure for declaring, communicating and reviewing IT major incidents (P1s and learner-facing outages); out for review with four open comments.",
+  "version_history": [
+   {
+    "version": "0.1",
+    "date": "2026-10-12",
+    "by": "P034",
+    "change": "First draft after the September Aptiva sync outage"
+   },
+   {
+    "version": "0.2",
+    "date": "2026-10-23",
+    "by": "P034",
+    "change": "Roles and supplier escalation added"
+   },
+   {
+    "version": "0.3",
+    "date": "2026-11-03",
+    "by": "P034",
+    "change": "Communications timings and post-incident review added; sent for review"
+   }
+  ],
+  "blocks": [
+   {
+    "h1": "1. Purpose"
+   },
+   {
+    "p": "This procedure sets out how Delcorn declares, manages and learns from IT major incidents. A major incident is any P1, or any P2 that stops a live learner session, workshop or assessment going ahead. Our service desk resolved {{fact:it_sla_rate}} of tickets within SLA over the last 12 months, but the incidents that hurt us most were learner-facing and poorly communicated, not slow to fix."
+   },
+   {
+    "h1": "2. Priority definitions"
+   },
+   {
+    "table": {
+     "columns": [
+      "Priority",
+      "Definition",
+      "Resolution target"
+     ],
+     "rows": [
+      [
+       "P1 - Critical",
+       "A whole team, a live learner session or assessment, or a security risk is affected",
+       "4 hours"
+      ],
+      [
+       "P2 - High",
+       "An individual cannot work, or a group is significantly degraded",
+       "8 hours"
+      ],
+      [
+       "P3 - Normal",
+       "Degraded service with a workaround",
+       "24 hours"
+      ],
+      [
+       "P4 - Low",
+       "Requests and minor issues",
+       "72 hours"
+      ]
+     ],
+     "caption": "Table 1 - FixDesk priorities (unchanged from the IT Service Desk FAQ)"
+    }
+   },
+   {
+    "h1": "3. Declaring a major incident"
+   },
+   {
+    "numbered": [
+     "Any member of the Service Desk can declare a major incident when the definition in section 1 is met.",
+     "The Service Desk Lead ({{person:P034}}) becomes Incident Manager unless they hand over in writing.",
+     "A Teams channel 'MI - <ticket number>' is created and the ticket is tagged MAJOR in FixDesk.",
+     "If personal data may have been exposed, the Information Security Officer is called immediately."
+    ],
+    "comment": {
+     "by": "P002",
+     "text": "Who declares out of hours? The Service Desk FAQ says P1 calls divert to an on-call engineer, but we've never agreed an on-call rota with People - and coaches run evening workshops until 20:00. Please add an out-of-hours route before this goes to Exec."
+    }
+   },
+   {
+    "h1": "4. Roles"
+   },
+   {
+    "table": {
+     "columns": [
+      "Role",
+      "Who",
+      "Responsibilities"
+     ],
+     "rows": [
+      [
+       "Incident Manager",
+       "{{person:P034}}",
+       "Owns the incident, coordinates the fix, decides when it is resolved"
+      ],
+      [
+       "Technical lead",
+       "{{person:P035}}",
+       "Diagnosis, supplier liaison, data checks"
+      ],
+      [
+       "Security lead",
+       "{{person:P036}}",
+       "Any incident with a security or personal-data element"
+      ],
+      [
+       "Communications",
+       "{{person:P027}}",
+       "Staff and learner messages using the templates in Appendix A"
+      ],
+      [
+       "Executive contact",
+       "{{person:P007}}",
+       "Informs the COO and CEO of P1s; approves external statements"
+      ]
+     ]
+    }
+   },
+   {
+    "h2": "4.1 Security and data incidents"
+   },
+   {
+    "p": "Where a major incident involves a possible personal data breach, the Security lead runs it under this procedure and records it in the breach log.",
+    "comment": {
+     "by": "P036",
+     "text": "Should data breaches follow this procedure or the Data Protection Policy's breach process? The 72-hour ICO clock starts when we become aware, not when the ticket becomes a major incident. Suggest we cross-refer rather than duplicate."
+    }
+   },
+   {
+    "h1": "5. Communications"
+   },
+   {
+    "bullets": [
+     "First notice to affected staff within **30 minutes** of the P1 being logged (Teams post and email).",
+     "Updates at least **every 60 minutes** until resolved, even if there is no change.",
+     "Learner-facing outages: delivery managers tell coaches, who tell learners; the Learner Support mailbox auto-reply is updated.",
+     "Resolution notice with a one-line cause and any action users must take."
+    ],
+    "comment": {
+     "by": "P007",
+     "text": "30 minutes is too slow when a live workshop has 40 apprentices waiting. Propose 15 minutes for learner-facing outages and 30 for internal ones."
+    }
+   },
+   {
+    "h1": "6. Supplier escalation"
+   },
+   {
+    "p": "Aptiva Systems (P1 support line, 1-hour response under the support schedule) and CloudReseller UK (Microsoft 365) are escalated by the Technical lead. Repeated supplier incidents are raised at the quarterly supplier review."
+   },
+   {
+    "h1": "7. Post-incident review"
+   },
+   {
+    "p": "A blameless post-incident review is held within **5 working days** of every major incident. The Incident Manager writes an Incident Report (template in the Service Desk library) covering what happened, impact, timeline, cause, fix and prevention, and adds actions to the IT risk log."
+   },
+   {
+    "h1": "Appendix B - P1 incidents since 1 July 2026"
+   },
+   {
+    "table": {
+     "sql": "SELECT ticket_id AS Ticket, strftime('%d/%m/%Y', opened) AS Opened, category AS Category, department AS Dept, resolution_hours AS Hours, CASE sla_met WHEN 1 THEN 'Met' ELSE 'Missed' END AS SLA FROM it_tickets WHERE priority = 'P1' AND opened >= '2026-07-01' ORDER BY opened",
+     "caption": "Source: FixDesk"
+    }
+   },
+   {
+    "p": "Several of these P1s are password or MFA resets, logged as P1 because the user was about to run a live session.",
+    "comment": {
+     "by": "P035",
+     "text": "Should these count as major incidents at all? They are P1 by urgency, not impact. Suggest a separate 'urgent individual' flag so the major incident figures aren't inflated."
+    }
+   }
+  ]
+ },
+ {
+  "id": "dlv-x-feedback-procedure-draft",
+  "type": "docx",
+  "title": "Learner Feedback Follow-up Procedure (DRAFT v0.2)",
+  "site": "delivery",
+  "library": "Coaching Resources",
+  "folder": "Drafts",
+  "category": "Procedure",
+  "author": "P013",
+  "owner": "P009",
+  "modified_by": "P013",
+  "created": "2026-10-05",
+  "modified": "2026-10-30",
+  "version": "0.2",
+  "status": "Draft",
+  "review_date": "2027-10-31",
+  "classification": "Internal",
+  "tags": [
+   "learner voice",
+   "NPS",
+   "detractor",
+   "follow-up",
+   "draft"
+  ],
+  "summary": "Draft procedure for following up apprentices who give low survey scores (NPS detractors): timescales, standard actions by theme and reporting.",
+  "blocks": [
+   {
+    "h1": "1. Why we follow up"
+   },
+   {
+    "p": "Our learner NPS over the last 12 months is {{fact:learner_nps_12m}}. Most apprentices are positive, but detractors (scores 0-6) are three times more likely to withdraw. A personal, specific reply shows we listened and often fixes the problem before it becomes a complaint or a withdrawal."
+   },
+   {
+    "h1": "2. Triggers"
+   },
+   {
+    "bullets": [
+     "Any survey response with an NPS score of 0-6 (detractor).",
+     "A coach or workshop rating of 1 or 2, whatever the NPS score.",
+     "Any comment that suggests a safeguarding or wellbeing concern - passed to the DSL the same day, before any letter is sent."
+    ],
+    "comment": {
+     "by": "P023",
+     "text": "Please make the safeguarding check explicit as step 1 of section 3 - delivery managers read comments in bulk and a disclosure can be one line."
+    }
+   },
+   {
+    "h1": "3. Timescales"
+   },
+   {
+    "numbered": [
+     "Delivery manager reads the comment and checks the learner record in Aptiva (RAG, reviews, coach changes).",
+     "Written follow-up (letter or email) within **10 working days** of the survey response, using the template.",
+     "Agreed action recorded in Aptiva against the learner.",
+     "Delivery manager checks in personally after 4 weeks."
+    ],
+    "comment": {
+     "by": "P021",
+     "text": "10 working days feels long for someone who has just told us they're unhappy - can we commit to 5? The Complaints Policy acknowledges in 3."
+    }
+   },
+   {
+    "h1": "4. Standard actions by theme"
+   },
+   {
+    "table": {
+     "columns": [
+      "Theme of comment",
+      "Standard action"
+     ],
+     "rows": [
+      [
+       "No time for off-the-job training",
+       "Three-way call with the line manager within 10 working days to agree protected learning time"
+      ],
+      [
+       "Workshop clashes with shifts",
+       "Offer the evening repeat; 30-minute catch-up after any missed workshop"
+      ],
+      [
+       "Too many changes of coach",
+       "Guarantee continuity with the current coach; delivery manager joins the next review"
+      ],
+      [
+       "Workload / not listened to",
+       "Coach re-plans with the apprentice; signpost Learner Support"
+      ],
+      [
+       "Programme doesn't match role",
+       "Review the workplace project with the employer; consider a programme change"
+      ]
+     ]
+    }
+   },
+   {
+    "p": "Where the apprentice is rated Red, the standard action is always combined with an OTJ catch-up plan agreed with the employer.",
+    "comment": {
+     "by": "P009",
+     "text": "For the OTJ theme the employer conversation is the whole point - please say the delivery manager (not the coach) leads it when the learner is Red."
+    }
+   },
+   {
+    "h1": "5. Tone"
+   },
+   {
+    "p": "Thank the apprentice, quote their comment, say what we will do and by when. Apologise where we got something wrong.",
+    "comment": {
+     "by": "P013",
+     "text": "Does quoting the comment and apologising read as an admission if it later becomes a formal complaint? Worth a quick check with Quality before we lock the template."
+    }
+   },
+   {
+    "h1": "6. Reporting"
+   },
+   {
+    "p": "The number of follow-ups, themes and outcomes is reported monthly to the Quality Committee. Current position: {{fact:dlv_x_detractor_followups}}."
+   },
+   {
+    "table": {
+     "sql": "SELECT f.survey AS Survey, COUNT(*) AS Detractors, ROUND(AVG(f.coach_rating),1) AS 'Avg coach rating', ROUND(AVG(f.workshop_rating),1) AS 'Avg workshop rating' FROM learner_feedback f JOIN learners l USING(learner_id) WHERE f.nps_category = 'Detractor' AND f.response_date >= '2026-07-01' AND l.status IN ('Active','Break in learning','Gateway','EPA') GROUP BY 1 ORDER BY 2 DESC",
+     "caption": "Detractors still in learning, responses since 1 July 2026"
+    }
+   }
+  ]
+ },
+ {
+  "id": "ptn-x-account-standard-draft",
+  "type": "docx",
+  "title": "Employer Account Management Standard 2027 (DRAFT v0.4)",
+  "site": "partnerships",
+  "library": "Account Plans",
+  "folder": "Drafts",
+  "category": "Standard",
+  "doc_type_label": "Standard",
+  "author": "P024",
+  "owner": "P004",
+  "modified_by": "P024",
+  "created": "2026-09-28",
+  "modified": "2026-11-02",
+  "version": "0.4",
+  "status": "Draft",
+  "review_date": "2027-12-31",
+  "classification": "Internal",
+  "tags": [
+   "account management",
+   "QBR",
+   "tiers",
+   "draft"
+  ],
+  "summary": "Draft standard for how Delcorn manages Strategic, Key and Standard employer accounts from January 2027: contact frequency, QBRs, health indicators and account summaries.",
+  "blocks": [
+   {
+    "h1": "1. Purpose"
+   },
+   {
+    "p": "We work with {{fact:active_employers}} active employers. Our largest accounts are where most of our learners, income and risk sit: {{fact:ptn_x_account_summaries}}. This standard sets a consistent approach so every major employer gets the same quality of relationship, whoever their account manager is."
+   },
+   {
+    "h1": "2. Account tiers"
+   },
+   {
+    "table": {
+     "sql": "SELECT tier AS Tier, COUNT(*) AS 'Active employers', SUM((SELECT COUNT(*) FROM learners l WHERE l.employer_id = e.employer_id AND l.status IN ('Active','Break in learning','Gateway','EPA'))) AS 'Apprentices in learning' FROM employers e WHERE status = 'Active' GROUP BY tier ORDER BY CASE tier WHEN 'Strategic' THEN 1 WHEN 'Key' THEN 2 ELSE 3 END",
+     "caption": "Active employers by tier (Aptiva and PipelineHQ, 5 November 2026)"
+    }
+   },
+   {
+    "h1": "3. Contact and review"
+   },
+   {
+    "table": {
+     "columns": [
+      "Tier",
+      "Contact",
+      "Business review",
+      "Account plan"
+     ],
+     "rows": [
+      [
+       "Strategic",
+       "Monthly, plus executive sponsor",
+       "Quarterly (QBR) with an executive",
+       "Annual, refreshed each QBR"
+      ],
+      [
+       "Key",
+       "Monthly",
+       "Quarterly, led by the account manager",
+       "Annual"
+      ],
+      [
+       "Standard",
+       "Quarterly",
+       "Annual review",
+       "Not required"
+      ]
+     ]
+    }
+   },
+   {
+    "p": "Account managers record every contact in PipelineHQ within 2 working days.",
+    "comment": {
+     "by": "P024",
+     "text": "Monthly contact for every Key account isn't realistic with three client partners - 16 Key accounts plus 4 Strategic is 20 calls a month on top of new business. Could Key be bi-monthly with a monthly data email?"
+    }
+   },
+   {
+    "h1": "4. Account health indicators"
+   },
+   {
+    "bullets": [
+     "Share of active apprentices rated Red - **15% or more** triggers a joint OTJ recovery plan with the employer.",
+     "Overdue progress reviews - any overdue review is raised with the delivery manager before the next account call.",
+     "Learner NPS for the employer's apprentices over the last 12 months.",
+     "Withdrawals in the last 12 months, with reasons."
+    ],
+    "comment": {
+     "by": "P004",
+     "text": "The 15% Red threshold needs to be agreed with Rachel's team before it goes into QBR packs - otherwise we'll be promising recovery plans Delivery hasn't resourced."
+    }
+   },
+   {
+    "p": "Accounts currently at or above the Red threshold: {{fact:ptn_x_red_threshold}}."
+   },
+   {
+    "h1": "5. Account summaries"
+   },
+   {
+    "p": "From November 2026 every active employer with 15 or more apprentices in learning has a one-page Account Summary in Account Plans/Account Summaries, generated from Aptiva and PipelineHQ on the first working day of each month."
+   },
+   {
+    "h1": "6. Added value for Strategic accounts"
+   },
+   {
+    "p": "Strategic accounts receive one free Copilot Adoption Bootcamp per year (list price {{fact:ptn_copilot_bootcamp_price}}) and priority places at Delcorn events.",
+    "comment": {
+     "by": "P003",
+     "text": "A free bootcamp is £9,500 of margin per Strategic account each year. Please add a margin check: only where the account's annual funding value is above an agreed level, and approved by the CCO."
+    }
+   }
+  ]
+ },
+ {
+  "id": "qual-x-epa-comms-draft",
+  "type": "docx",
+  "title": "EPA Results Communications Procedure (DRAFT v0.1)",
+  "site": "quality",
+  "library": "Gateway & EPA",
+  "folder": "Drafts",
+  "category": "Procedure",
+  "author": "P022",
+  "owner": "P005",
+  "modified_by": "P022",
+  "created": "2026-10-26",
+  "modified": "2026-11-04",
+  "version": "0.1",
+  "status": "Draft",
+  "review_date": "2027-11-30",
+  "classification": "Internal",
+  "tags": [
+   "EPA",
+   "results",
+   "letters",
+   "ILR",
+   "draft"
+  ],
+  "summary": "Draft procedure for what happens after an EPAO notifies a result: result letters, ILR achievement, certificates, celebration and publicity consent.",
+  "blocks": [
+   {
+    "h1": "1. Scope"
+   },
+   {
+    "p": "Since 1 July 2026 we have recorded {{fact:qual_x_epa_results_since_jul}}. Each apprentice now receives a standard EPA Result Letter, filed in Gateway & EPA/EPA Result Letters. This procedure makes the process consistent across the five EPAOs we use."
+   },
+   {
+    "h1": "2. Steps"
+   },
+   {
+    "numbered": [
+     "EPAO notifies the result through its portal; the Compliance & Funding Assurance Lead records it in Aptiva the same day.",
+     "Result letter issued to the apprentice, copied to the employer contact, within **5 working days** of notification.",
+     "ILR updated with the achievement in the next monthly return.",
+     "Certificate requested from the Department for Education where the EPAO does not request it; tracked until issued.",
+     "Apprentice invited to the exit survey and alumni network."
+    ],
+    "comment": [
+     {
+      "by": "P005",
+      "text": "5 working days is too slow - apprentices hear from the EPAO first and then wonder why we're silent. Can we do 2?"
+     },
+     {
+      "by": "P022",
+      "text": "Step 3 must say the ILR achievement date is the **EPA date**, not the letter date or the certificate date - the funding audit picked this up last year."
+     }
+    ]
+   },
+   {
+    "h1": "3. Grades and re-sits"
+   },
+   {
+    "p": "Letters explain the grade using the standard's grading scheme (Distinction/Merit/Pass or Distinction/Pass). Where the result came after a re-sit or re-take, the letter says so. Since 1 July: {{fact:qual_x_epa_resits_since_jul}}."
+   },
+   {
+    "h1": "4. Celebrating success"
+   },
+   {
+    "p": "Results are celebrated in the monthly hub news post and on LinkedIn, by programme and grade.",
+    "comment": {
+     "by": "P027",
+     "text": "We need written consent before naming any apprentice in a news post or on LinkedIn - please add a consent question to the exit survey and say that unnamed figures only are used otherwise."
+    }
+   },
+   {
+    "h1": "5. Monitoring"
+   },
+   {
+    "table": {
+     "sql": "SELECT epao AS EPAO, COUNT(*) AS Results, SUM(grade='Distinction') AS Distinctions, ROUND(AVG(julianday(epa_date) - julianday(gateway_date)), 0) AS 'Avg days gateway to EPA' FROM epa_results WHERE epa_date >= '2026-07-01' GROUP BY epao ORDER BY 2 DESC",
+     "caption": "EPA results since 1 July 2026 by EPAO"
+    }
+   }
+  ]
+ },
+ {
+  "id": "sg-x-case-recording-v1",
+  "type": "docx",
+  "title": "Safeguarding Case Recording Guidance v1.0",
+  "filename": "Safeguarding Case Recording Guidance v1.0",
+  "site": "safeguarding",
+  "library": "Policies & Guidance",
+  "folder": "Case recording",
+  "category": "Guidance",
+  "author": "P010",
+  "owner": "P010",
+  "approved_by": "P005",
+  "created": "2024-09-02",
+  "modified": "2024-09-16",
+  "version": "1.0",
+  "status": "Approved",
+  "review_date": "2026-09-30",
+  "classification": "Confidential",
+  "tags": [
+   "safeguarding",
+   "case recording",
+   "v1"
+  ],
+  "summary": "Version 1.0 (September 2024) of the guidance on how safeguarding concerns and case summaries are recorded, stored, shared and retained. Superseded by v2.0 when approved.",
+  "blocks": [
+   {
+    "h1": "1. Recording a concern"
+   },
+   {
+    "bullets": [
+     "Staff record any concern on the Aptiva Safeguarding form within **2 working days**.",
+     "Use the learner's full name, learner ID and employer so the DSL team can identify them quickly.",
+     "Record facts and the learner's own words; avoid opinion."
+    ]
+   },
+   {
+    "h1": "2. Case summaries"
+   },
+   {
+    "bullets": [
+     "The DSL or Deputy DSL writes a case summary for every concern.",
+     "Case summaries are stored in the Case Management library. Coaches supporting the learner may keep a copy in their team site so they can follow up actions."
+    ]
+   },
+   {
+    "h1": "3. Review and closure"
+   },
+   {
+    "bullets": [
+     "All open cases are reviewed at the monthly case supervision meeting.",
+     "The case lead may close a case when the risk has reduced."
+    ]
+   },
+   {
+    "h1": "4. Sharing"
+   },
+   {
+    "p": "Information is shared on a need-to-know basis with coaches, the employer (with consent) and external agencies."
+   },
+   {
+    "h1": "5. Retention"
+   },
+   {
+    "p": "Case records are kept for **7 years after the last contact** with the learner, then destroyed."
+   }
+  ]
+ },
+ {
+  "id": "sg-x-case-recording-v2",
+  "type": "docx",
+  "title": "Safeguarding Case Recording Guidance v2.0 (DRAFT)",
+  "filename": "Safeguarding Case Recording Guidance v2.0 DRAFT",
+  "site": "safeguarding",
+  "library": "Policies & Guidance",
+  "folder": "Case recording",
+  "category": "Guidance",
+  "author": "P010",
+  "owner": "P010",
+  "modified_by": "P023",
+  "created": "2026-10-06",
+  "modified": "2026-11-02",
+  "version": "2.0",
+  "status": "Draft",
+  "review_date": "2027-10-31",
+  "classification": "Confidential",
+  "tags": [
+   "safeguarding",
+   "case recording",
+   "Copilot",
+   "v2",
+   "draft"
+  ],
+  "summary": "Draft v2.0 of the Safeguarding Case Recording Guidance, updated for Microsoft 365 Copilot: learner IDs only, no copies outside Case Management, 24-hour recording, risk-based reviews. Four review comments open.",
+  "version_history": [
+   {
+    "version": "1.0",
+    "date": "2024-09-16",
+    "by": "P010",
+    "change": "First version"
+   },
+   {
+    "version": "2.0",
+    "date": "2026-11-02",
+    "by": "P010",
+    "change": "Rewritten ahead of the Copilot rollout (draft)"
+   }
+  ],
+  "blocks": [
+   {
+    "callout": "What's changed from v1.0: learner IDs only in case summaries; no copies, exports or trackers outside Case Management; no case details in Copilot or any AI tool; 24-hour recording; risk-based review frequency; DSL sign-off for closure; retention aligned to 6 years after the apprentice leaves.",
+    "title": "Summary of changes"
+   },
+   {
+    "h1": "1. Recording a concern"
+   },
+   {
+    "bullets": [
+     "Report the concern the same working day and record it on the Aptiva Safeguarding form within **24 hours**.",
+     "Use the **learner ID only** in anything outside Aptiva Safeguarding - never the learner's name with the concern.",
+     "Record facts and the learner's own words; avoid opinion."
+    ],
+    "comment": {
+     "by": "P023",
+     "text": "24 hours is unrealistic for coaches on site visits in rural areas. Could Low-risk concerns be 'by the end of the next working day'? High and Medium stay at 24 hours."
+    }
+   },
+   {
+    "h1": "2. Case summaries and storage"
+   },
+   {
+    "bullets": [
+     "Case summaries are written by the DSL team and stored **only** in the Case Management library, which carries the Highly Confidential sensitivity label.",
+     "No copies, exports, spreadsheets or trackers of case information may be kept anywhere else - including team sites, OneDrive, Teams chats and email.",
+     "Coaches receive only the actions they need to support the apprentice, by learner ID."
+    ],
+    "comment": {
+     "by": "P009",
+     "text": "Coaches do need something to follow up from. Can we allow an action-only note by learner ID (no category, no detail) in the coach's own Aptiva task list? Otherwise people will make their own trackers."
+    }
+   },
+   {
+    "h2": "2.1 Copilot and AI tools"
+   },
+   {
+    "p": "Safeguarding and Prevent case details must never be entered into Copilot or any other AI tool, or summarised by one. Copilot respects permissions and labels, so anything stored outside Case Management can be surfaced to people who should not see it.",
+    "comment": {
+     "by": "P036",
+     "text": "Please cite the label explicitly ('Highly Confidential - Safeguarding') and check the 6-year retention below matches the Data Retention Schedule - the schedule currently says 6 years after the end of the funding period for learner records."
+    }
+   },
+   {
+    "h1": "3. Review and closure"
+   },
+   {
+    "table": {
+     "columns": [
+      "Risk level",
+      "Review frequency while open"
+     ],
+     "rows": [
+      [
+       "High",
+       "Weekly DSL review"
+      ],
+      [
+       "Medium",
+       "Fortnightly"
+      ],
+      [
+       "Low",
+       "Monthly case supervision"
+      ]
+     ]
+    }
+   },
+   {
+    "p": "A case may be closed only with DSL sign-off, after at least 4 weeks with no new concerns.",
+    "comment": {
+     "by": "P021",
+     "text": "Please add the closure sign-off (name and date) as a field in the case summary template so it can be evidenced at inspection."
+    }
+   },
+   {
+    "h1": "4. Sharing"
+   },
+   {
+    "p": "Information is shared on a need-to-know basis. Employers are told only with the apprentice's consent or where the DSL judges it necessary to keep someone safe."
+   },
+   {
+    "h1": "5. Retention"
+   },
+   {
+    "p": "Case records are kept for **6 years after the apprentice leaves** Delcorn, then securely destroyed."
+   }
+  ]
+ },
+ {
+  "id": "dlv-x-wellbeing-tracker",
+  "type": "xlsx",
+  "title": "Wellbeing Follow-ups Tracker - Coaches",
+  "site": "delivery",
+  "library": "Team Records",
+  "folder": "Coaches - AI & Data",
+  "category": "Tracker",
+  "author": "P015",
+  "owner": "P015",
+  "modified_by": "P015",
+  "created": "2026-09-14",
+  "modified": "2026-10-30",
+  "version": "1.4",
+  "status": "Current",
+  "classification": "Internal",
+  "tags": [
+   "wellbeing",
+   "follow-up",
+   "coaches",
+   "tracker"
+  ],
+  "summary": "Coach-made tracker of apprentices needing wellbeing follow-up, copied from an Aptiva Safeguarding export. (Contains safeguarding case details - see trainer notes.)",
+  "sheets": [
+   {
+    "name": "README",
+    "text": [
+     "Made so coaches can see who needs a check-in without waiting for the DSL team.",
+     "Copied from the Aptiva Safeguarding export on 30/10/2026 - please keep it up to date when you speak to someone.",
+     "Shared with the whole Learning Delivery site so cover coaches can see it too."
+    ]
+   },
+   {
+    "name": "Follow-ups",
+    "sql": "SELECT s.case_id AS 'Case', l.learner_id AS 'Learner ID', l.first_name || ' ' || l.last_name AS Apprentice, e.employer_name AS Employer, COALESCE(em.full_name, '-') AS Coach, s.category AS Concern, s.risk_level AS Risk, s.status AS Status, strftime('%d/%m/%Y', s.date_raised) AS Raised, COALESCE(s.referral_agency, '-') AS 'Referred to', CASE s.risk_level WHEN 'High' THEN 'Check in weekly' WHEN 'Medium' THEN 'Check in fortnightly' ELSE 'Check in at next session' END AS 'Coach action' FROM safeguarding_concerns s JOIN learners l USING(learner_id) JOIN employers e ON e.employer_id = l.employer_id LEFT JOIN employees em ON em.employee_id = l.coach_id WHERE s.status IN ('Open','Monitoring') ORDER BY CASE s.risk_level WHEN 'High' THEN 1 WHEN 'Medium' THEN 2 ELSE 3 END, s.date_raised"
+   }
+  ]
+ },
+ {
+  "id": "fin-x-ilr-export-legacy",
+  "type": "xlsx",
+  "title": "ILR Learner Export - legacy MIS (October 2026)",
+  "filename": "ILR Learner Export - legacy MIS Oct 2026",
+  "site": "finance",
+  "library": "Funding & ILR",
+  "folder": "Legacy MIS exports",
+  "category": "Data export",
+  "doc_type_label": "Data export",
+  "author": "P029",
+  "owner": "P029",
+  "created": "2026-10-30",
+  "modified": "2026-10-30",
+  "version": "1.0",
+  "status": "Raw export",
+  "classification": "Confidential",
+  "tags": [
+   "ILR",
+   "export",
+   "legacy MIS",
+   "data quality"
+  ],
+  "summary": "Raw learner export from the old MIS for 2026/27 starts, needed to cross-check the R04 ILR return. Known data-quality problems: text dates, US dates, stray spaces, inconsistent capitals, blanks and duplicate rows.",
+  "sheets": [
+   {
+    "name": "README",
+    "text": [
+     "Export from the legacy MIS (being retired) for learners starting on or after 01/08/2026, excluding withdrawals.",
+     "Needed to reconcile against Aptiva before the R04 ILR return - see the ILR Submission Calendar 2026/27.",
+     "WARNING: the old MIS export is known to be messy (dates stored as text or in US format, numbers as text, extra spaces, inconsistent capitals, typos, blanks and duplicated rows).",
+     "Clean it before use: one row per LearnerRef, dates as real dates, OTJ hours as numbers. Do not edit the raw sheet - work on a copy."
+    ]
+   },
+   {
+    "name": "Export",
+    "messy": {
+     "rate": 0.07,
+     "duplicates": 0.04,
+     "skip_columns": [
+      "LearnerRef"
+     ]
+    },
+    "sql": "SELECT l.learner_id AS LearnerRef, l.uln AS ULN, l.first_name AS Forename, l.last_name AS Surname, l.programme_code AS ProgCode, p.standard AS Standard, l.academy AS Academy, l.employer_id AS EmployerRef, e.employer_name AS Employer, l.start_date AS StartDate, l.planned_end_date AS PlannedEndDate, l.otj_hours_planned AS OTJPlanned, l.otj_hours_logged AS OTJLogged, l.status AS Status, p.funding_band_gbp AS FundingBand, l.functional_skills_required AS FSRequired FROM learners l JOIN programmes p USING(programme_code) JOIN employers e USING(employer_id) WHERE l.start_date >= '2026-08-01' AND l.status <> 'Withdrawn' ORDER BY l.start_date, l.learner_id"
+   }
+  ]
+ },
+ {
+  "id": "ptn-x-crm-export-legacy",
+  "type": "xlsx",
+  "title": "Employer Contacts - old CRM export",
+  "filename": "Employer Contacts - old CRM export 2026-10",
+  "site": "partnerships",
+  "library": "Account Plans",
+  "folder": "CRM migration",
+  "category": "Data export",
+  "doc_type_label": "Data export",
+  "author": "P038",
+  "owner": "P038",
+  "created": "2026-10-21",
+  "modified": "2026-10-21",
+  "version": "1.0",
+  "status": "Raw export",
+  "classification": "Confidential",
+  "tags": [
+   "CRM",
+   "employers",
+   "contacts",
+   "data quality",
+   "migration"
+  ],
+  "summary": "Employer account and contact export from the CRM used before PipelineHQ, for de-duplication and migration. Contains planted data-quality problems for clean-up.",
+  "sheets": [
+   {
+    "name": "README",
+    "text": [
+     "Exported from the old CRM on 21/10/2026 to check against PipelineHQ before the old system is switched off.",
+     "Known issues: duplicated accounts, inconsistent capitals and spacing, dates in mixed formats, numbers stored as text.",
+     "Target: one row per AccountRef, tidy names and emails, real dates and numbers, then compare to PipelineHQ."
+    ]
+   },
+   {
+    "name": "Accounts",
+    "messy": {
+     "rate": 0.06,
+     "duplicates": 0.05,
+     "skip_columns": [
+      "AccountRef"
+     ]
+    },
+    "sql": "SELECT e.employer_id AS AccountRef, e.employer_name AS Company, e.sector AS Sector, e.size_band AS Size, e.region AS Region, e.tier AS Tier, e.status AS Status, CASE e.levy_payer WHEN 1 THEN 'Y' ELSE 'N' END AS LevyPayer, e.annual_levy_gbp AS AnnualLevy, e.relationship_start AS CustomerSince, e.primary_contact AS Contact, e.contact_role AS ContactRole, e.contact_email AS ContactEmail, am.full_name AS Owner FROM employers e JOIN employees am ON am.employee_id = e.account_manager_id ORDER BY e.employer_id"
+   }
+  ]
+ }
+]

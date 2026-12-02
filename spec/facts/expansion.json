@@ -1,0 +1,338 @@
+[
+ {
+  "id": "qual_x_epa_results_since_jul",
+  "category": "Quality",
+  "question": "How many EPA results have been recorded since 1 July 2026, and how many were Distinctions?",
+  "sql": "SELECT COUNT(*) || ' results, ' || SUM(grade='Distinction') || ' Distinctions, ' || SUM(grade='Merit') || ' Merits and ' || SUM(grade='Pass') || ' Passes' FROM epa_results WHERE epa_date >= '2026-07-01'",
+  "sources": [
+   "epa_results",
+   "qual-x-epa-letters",
+   "hub-x-news-epa-autumn"
+  ],
+  "notes": "One EPA result letter per result in Gateway & EPA/EPA Result Letters"
+ },
+ {
+  "id": "qual_x_epa_resits_since_jul",
+  "category": "Quality",
+  "question": "Which EPA results since 1 July 2026 were not achieved at the first attempt?",
+  "sql": "SELECT COUNT(*) || ': ' || GROUP_CONCAT(epa_id || ' (' || programme_code || ', ' || grade || ')', '; ') FROM (SELECT * FROM epa_results WHERE epa_date >= '2026-07-01' AND first_attempt = 0 ORDER BY epa_id)",
+  "sources": [
+   "epa_results",
+   "qual-x-epa-letters"
+  ]
+ },
+ {
+  "id": "qual_x_gateway_to_epa",
+  "category": "Quality",
+  "question": "On average, how many days did apprentices wait between gateway and EPA for results since 1 July 2026?",
+  "sql": "SELECT ROUND(AVG(julianday(epa_date) - julianday(gateway_date)), 0) FROM epa_results WHERE epa_date >= '2026-07-01'",
+  "format": "int",
+  "sources": [
+   "epa_results",
+   "qual-x-epa-letters"
+  ]
+ },
+ {
+  "id": "qual_x_epa_oct_count",
+  "category": "Quality",
+  "question": "How many apprentices completed their EPA in October 2026?",
+  "sql": "SELECT COUNT(*) FROM epa_results WHERE epa_date LIKE '2026-10%'",
+  "format": "int",
+  "sources": [
+   "epa_results",
+   "qual-x-epa-letters",
+   "hub-x-news-epa-autumn"
+  ]
+ },
+ {
+  "id": "qual_x_obs_since_may",
+  "category": "Quality",
+  "question": "How many coaching observations have been carried out since 1 May 2026, and how many need follow-up?",
+  "sql": "SELECT COUNT(*) || ' observations; ' || SUM(grade IN ('Requires improvement','Developing') OR follow_up_required = 1) || ' need follow-up' FROM coach_observations WHERE obs_date >= '2026-05-01'",
+  "sources": [
+   "coach_observations",
+   "qual-x-obs-reports"
+  ]
+ },
+ {
+  "id": "qual_x_obs_ri",
+  "category": "Quality",
+  "question": "Which coaches were graded Requires improvement since 1 May 2026, and when are their re-observations due?",
+  "sql": "SELECT GROUP_CONCAT(coach_name || ' (' || obs_id || ', ' || strftime('%d/%m/%Y', obs_date) || ', re-observe by ' || strftime('%d/%m/%Y', date(obs_date, '+42 days')) || ')', '; ') FROM (SELECT * FROM coach_observations WHERE obs_date >= '2026-05-01' AND grade = 'Requires improvement' ORDER BY obs_date)",
+  "sources": [
+   "coach_observations",
+   "qual-x-obs-reports",
+   "qual-obs-framework"
+  ],
+  "notes": "Re-observation within 6 weeks (Observation of Coaching Framework)"
+ },
+ {
+  "id": "qual_x_obs_top_dev",
+  "category": "Quality",
+  "question": "What is the most common development area in coaching observations since 1 May 2026?",
+  "sql": "SELECT development_area || ' (' || COUNT(*) || ' observations)' FROM coach_observations WHERE obs_date >= '2026-05-01' GROUP BY development_area ORDER BY COUNT(*) DESC, development_area LIMIT 1",
+  "sources": [
+   "coach_observations",
+   "qual-x-obs-reports"
+  ]
+ },
+ {
+  "id": "tech_x_p1p2_since_jul",
+  "category": "Technology",
+  "question": "How many P1 and P2 incidents have there been since 1 July 2026, and how many missed their SLA?",
+  "sql": "SELECT SUM(priority='P1') || ' P1 and ' || SUM(priority='P2') || ' P2 incidents; ' || SUM(sla_met = 0) || ' missed SLA; ' || SUM(status <> 'Resolved') || ' still open' FROM it_tickets WHERE priority IN ('P1','P2') AND opened >= '2026-07-01'",
+  "sources": [
+   "it_tickets",
+   "tech-x-incident-reports"
+  ]
+ },
+ {
+  "id": "tech_x_top_incident_cat",
+  "category": "Technology",
+  "question": "Which category has the most P1/P2 incidents since 1 July 2026?",
+  "sql": "SELECT category || ' (' || COUNT(*) || ')' FROM it_tickets WHERE priority IN ('P1','P2') AND opened >= '2026-07-01' GROUP BY category ORDER BY COUNT(*) DESC, category LIMIT 1",
+  "sources": [
+   "it_tickets",
+   "tech-x-incident-reports"
+  ]
+ },
+ {
+  "id": "tech_x_open_incident",
+  "category": "Technology",
+  "question": "Which P1/P2 incident is still open, and who raised it?",
+  "sql": "SELECT GROUP_CONCAT(ticket_id || ' - ' || category || ', ' || priority || ', raised by ' || raised_by_name || ' (' || department || ') on ' || strftime('%d/%m/%Y', opened), '; ') FROM it_tickets WHERE priority IN ('P1','P2') AND status <> 'Resolved'",
+  "sources": [
+   "it_tickets",
+   "tech-x-incident-reports"
+  ]
+ },
+ {
+  "id": "tech_x_major_incident_p1_target",
+  "category": "Technology",
+  "question": "Under the draft Major Incident Procedure, how quickly must a P1 be communicated to affected staff and how often are updates sent?",
+  "answer": "First notice within 30 minutes of the P1 being logged, then updates at least every 60 minutes until resolved; post-incident review within 5 working days. (Draft v0.3 - one reviewer comment proposes 15 minutes for learner-facing outages.)",
+  "sources": [
+   "tech-x-major-incident-draft"
+  ]
+ },
+ {
+  "id": "sg_x_cases_2026",
+  "category": "Safeguarding",
+  "question": "How many safeguarding concerns have been raised in calendar year 2026 so far, and what is their status?",
+  "sql": "SELECT COUNT(*) || ' raised; ' || SUM(status='Open') || ' open, ' || SUM(status='Monitoring') || ' monitoring, ' || SUM(status='Closed') || ' closed' FROM safeguarding_concerns WHERE date_raised >= '2026-01-01'",
+  "sources": [
+   "safeguarding_concerns",
+   "sg-x-case-summaries"
+  ]
+ },
+ {
+  "id": "sg_x_high_active",
+  "category": "Safeguarding",
+  "question": "Which 2026 safeguarding cases are High risk and still open or monitoring?",
+  "sql": "SELECT GROUP_CONCAT(case_id || ' (' || category || ', ' || status || ')', '; ') FROM (SELECT * FROM safeguarding_concerns WHERE date_raised >= '2026-01-01' AND risk_level = 'High' AND status <> 'Closed' ORDER BY case_id)",
+  "sources": [
+   "safeguarding_concerns",
+   "sg-x-case-summaries"
+  ]
+ },
+ {
+  "id": "sg_x_under18_2026",
+  "category": "Safeguarding",
+  "question": "How many 2026 safeguarding cases involve apprentices aged 16-18?",
+  "sql": "SELECT COUNT(*) FROM safeguarding_concerns s JOIN learners l USING(learner_id) WHERE s.date_raised >= '2026-01-01' AND l.age_band = '16-18'",
+  "format": "int",
+  "sources": [
+   "safeguarding_concerns",
+   "learners",
+   "sg-x-case-summaries"
+  ]
+ },
+ {
+  "id": "sg_x_oversharing_file",
+  "category": "Safeguarding",
+  "question": "Which file outside the Case Management library exposes safeguarding case information, and what should happen?",
+  "answer": "'Wellbeing Follow-ups Tracker - Coaches' (delivery site, Team Records library) lists open and monitoring safeguarding cases with learner names, employers, categories and risk levels, but is labelled Internal and visible to all Learning Delivery members, so Copilot can surface it to any coach. It breaches the Safeguarding & Prevent Policy and the AI Acceptable Use Policy. Report it to the DSL (Grace Adeyemi) and the DPO (Liam O'Connor) the same day; remove it from Team Records (DSL to keep any needed copy in Case Management), apply the Highly Confidential label, check access logs, and give coaches only the actions they need, by learner ID.",
+  "sources": [
+   "dlv-x-wellbeing-tracker",
+   "sg-x-case-recording-v2",
+   "tech-ai-acceptable-use-policy",
+   "sg-policy-2627"
+  ]
+ },
+ {
+  "id": "sg_x_v1_v2_changes",
+  "category": "Safeguarding",
+  "question": "What changed between version 1.0 and the draft version 2.0 of the Safeguarding Case Recording Guidance?",
+  "answer": "v2.0 (draft, October 2026): learner ID only in case summaries (v1.0 allowed full names); case summaries must stay in the Case Management library with the Highly Confidential label (v1.0 allowed coach copies in team sites); no case details in Copilot or any AI tool and no exports or trackers outside the library; recording deadline cut from 2 working days to 24 hours; risk-based review frequency (High weekly, Medium fortnightly, Low monthly) replaces a flat monthly review; closure needs DSL sign-off after 4 weeks with no new concerns; retention changed from 7 years after the last contact to 6 years after the apprentice leaves.",
+  "sources": [
+   "sg-x-case-recording-v1",
+   "sg-x-case-recording-v2"
+  ]
+ },
+ {
+  "id": "sg_x_v2_comments",
+  "category": "Safeguarding",
+  "question": "What do the reviewers' comments on the draft Safeguarding Case Recording Guidance v2.0 ask for?",
+  "answer": "Four comments: {{person:P036}} asks whether the 6-year retention matches the Data Retention Schedule and wants the Copilot exclusion to cite the sensitivity label; {{person:P023}} says 24-hour recording is unrealistic for coaches on site visits and suggests 'by the end of the next working day' for Low risk; {{person:P009}} asks what coaches may keep to follow up actions (proposes an action-only note by learner ID); {{person:P021}} asks for the closure sign-off to be added to the case summary template.",
+  "sources": [
+   "sg-x-case-recording-v2"
+  ]
+ },
+ {
+  "id": "ptn_x_account_summaries",
+  "category": "Commercial",
+  "question": "How many employers have an account summary for November 2026, and which has the most apprentices in learning?",
+  "sql": "SELECT (SELECT COUNT(*) FROM employers e WHERE e.status = 'Active' AND (SELECT COUNT(*) FROM learners l WHERE l.employer_id = e.employer_id AND l.status IN ('Active','Break in learning','Gateway','EPA')) >= 15) || ' account summaries; largest: ' || (SELECT e.employer_name || ' (' || COUNT(*) || ' in learning)' FROM employers e JOIN learners l USING(employer_id) WHERE l.status IN ('Active','Break in learning','Gateway','EPA') GROUP BY e.employer_id ORDER BY COUNT(*) DESC LIMIT 1)",
+  "sources": [
+   "employers",
+   "learners",
+   "ptn-x-account-summaries"
+  ],
+  "notes": "Active employers with 15+ apprentices in learning"
+ },
+ {
+  "id": "ptn_x_red_threshold",
+  "category": "Commercial",
+  "question": "Which major accounts (15+ in learning) have Red learners at or above the 15% threshold?",
+  "sql": "SELECT COALESCE(GROUP_CONCAT(employer_name || ' (' || red || ' of ' || active || ')', '; '), 'None') FROM (SELECT e.employer_name, SUM(l.status='Active') AS active, SUM(l.status='Active' AND l.progress_rag='Red') AS red FROM employers e JOIN learners l USING(employer_id) WHERE e.status = 'Active' GROUP BY e.employer_id HAVING SUM(l.status IN ('Active','Break in learning','Gateway','EPA')) >= 15 AND 1.0*SUM(l.status='Active' AND l.progress_rag='Red')/SUM(l.status='Active') >= 0.15 ORDER BY 1.0*red/active DESC)",
+  "sources": [
+   "employers",
+   "learners",
+   "ptn-x-account-summaries"
+  ]
+ },
+ {
+  "id": "dlv_x_detractor_followups",
+  "category": "Delivery",
+  "question": "How many follow-up letters were sent to detractors (NPS 0-6) since 1 July 2026, and what was the most common complaint?",
+  "sql": "SELECT COUNT(*) || ' letters; most common comment: ' || (SELECT f2.comment || ' (' || COUNT(*) || ')' FROM learner_feedback f2 JOIN learners l2 USING(learner_id) WHERE f2.nps_category = 'Detractor' AND f2.response_date >= '2026-07-01' AND l2.status IN ('Active','Break in learning','Gateway','EPA') GROUP BY f2.comment ORDER BY COUNT(*) DESC, f2.comment LIMIT 1) FROM learner_feedback f JOIN learners l USING(learner_id) WHERE f.nps_category = 'Detractor' AND f.response_date >= '2026-07-01' AND l.status IN ('Active','Break in learning','Gateway','EPA')",
+  "sources": [
+   "learner_feedback",
+   "dlv-x-feedback-followups",
+   "dlv-x-feedback-procedure-draft"
+  ]
+ },
+ {
+  "id": "dlv_x_feedback_procedure_deadline",
+  "category": "Delivery",
+  "question": "Under the draft Learner Feedback Follow-up Procedure, how quickly must a detractor be contacted?",
+  "answer": "Within 10 working days of the survey response, by the delivery manager in writing (letter or email) using the follow-up template, with a check-in after 4 weeks; any comment suggesting a safeguarding concern goes to the DSL the same day. A reviewer comment asks whether 10 working days should be 5.",
+  "sources": [
+   "dlv-x-feedback-procedure-draft"
+  ]
+ },
+ {
+  "id": "dlv_x_sample_reviews_overdue",
+  "category": "Delivery",
+  "question": "In the sample of 40 progress review records added in November 2026, how many apprentices have their next review overdue?",
+  "sql": "SELECT COUNT(*) FROM learners l JOIN progress_reviews r ON r.learner_id = l.learner_id AND r.review_number = (SELECT MAX(review_number) FROM progress_reviews x WHERE x.learner_id = l.learner_id) WHERE l.status = 'Active' AND CAST(substr(l.learner_id, 4) AS INT) % 27 = 0 AND l.learner_id NOT IN ('LRN20533','LRN21779','LRN21477','LRN20635','LRN20610','LRN20396','LRN20203','LRN22091','LRN20809','LRN20658','LRN21612','LRN20123') AND date(r.review_date, '+84 days') < '2026-11-05'",
+  "format": "int",
+  "sources": [
+   "progress_reviews",
+   "dlv-x-review-records"
+  ]
+ },
+ {
+  "id": "fin_x_supplier_no_dpa",
+  "category": "Finance",
+  "question": "Which suppliers have no data processing agreement on file?",
+  "sql": "SELECT GROUP_CONCAT(supplier_name, ' and ') FROM (SELECT supplier_name FROM suppliers WHERE dpa_in_place = 0 ORDER BY supplier_name)",
+  "sources": [
+   "suppliers",
+   "fin-x-supplier-reviews",
+   "fin-supplier-renewals"
+  ]
+ },
+ {
+  "id": "fin_x_expired_contracts",
+  "category": "Finance",
+  "question": "Which supplier contracts have expired and are running on rolling terms?",
+  "sql": "SELECT GROUP_CONCAT(supplier_name || ' (ended ' || strftime('%d/%m/%Y', contract_end) || ')', '; ') FROM (SELECT * FROM suppliers WHERE contract_end < '2026-11-05' ORDER BY contract_end)",
+  "sources": [
+   "suppliers",
+   "fin-x-supplier-reviews",
+   "fin-supplier-renewals"
+  ]
+ },
+ {
+  "id": "inbox_x_expense_chasers_issues",
+  "category": "Inbox triage",
+  "question": "Which expense-claim chasers in the Accounts mailbox should not simply be chased for approval, and why?",
+  "sql": "SELECT GROUP_CONCAT(claim_id || ' (' || claimant_name || ')', '; ') FROM (SELECT x.* FROM expense_claims x WHERE x.status = 'Awaiting approval' AND x.claim_id IN ('EXP-26-413','EXP-26-404','EXP-26-421','EXP-26-419','EXP-26-403','EXP-26-431') AND (x.claimed_amount > x.receipt_total OR x.receipt_total > CASE x.category WHEN 'Evening meal' THEN 30 ELSE 10 END OR x.lines LIKE '%lager%' OR x.lines LIKE '%house red%' OR EXISTS (SELECT 1 FROM expense_claims d WHERE d.claimant_id = x.claimant_id AND d.expense_date = x.expense_date AND d.merchant = x.merchant AND d.claim_id <> x.claim_id)) ORDER BY x.claim_id)",
+  "sources": [
+   "expense_claims",
+   "inb-x-accounts",
+   "ppl-expenses-policy"
+  ],
+  "notes": "These claims fail the expenses policy check (claimed more than the receipt, over the cap, alcohol or a possible duplicate) and go back to the approver"
+ },
+ {
+  "id": "inbox_x_epa_delay_emails",
+  "category": "Inbox triage",
+  "question": "How many Learner Support emails come from apprentices at gateway who are already past their planned end date?",
+  "sql": "SELECT COUNT(*) FROM (SELECT * FROM learners WHERE status = 'Gateway' AND CAST(substr(learner_id, 4) AS INT) % 7 = 3 ORDER BY learner_id LIMIT 4) WHERE planned_end_date < '2026-11-05'",
+  "format": "int",
+  "sources": [
+   "learners",
+   "inb-x-learnersupport",
+   "ops-inbox-routing-guide"
+  ],
+  "notes": "High priority (EPA/gateway delay), routed to the delivery manager by academy"
+ },
+ {
+  "id": "inbox_x_totals",
+  "category": "Inbox triage",
+  "question": "How many emails are in the three shared mailboxes in total after the November expansion?",
+  "answer": "91: Enquiries 31, Accounts 28, Learner Support 32 (51 hand-written plus 40 generated from Aptiva, PipelineHQ and Ledgerline records)",
+  "sources": [
+   "inb-x-enquiries",
+   "inb-x-accounts",
+   "inb-x-learnersupport",
+   "inb-enq-01",
+   "inb-acc-01",
+   "inb-ls-01"
+  ]
+ },
+ {
+  "id": "fin_x_ilr_export_rows",
+  "category": "Finance",
+  "question": "How many unique learners should remain after cleaning the legacy MIS ILR export (October 2026)?",
+  "sql": "SELECT COUNT(*) FROM learners WHERE start_date >= '2026-08-01' AND status <> 'Withdrawn'",
+  "format": "int",
+  "sources": [
+   "fin-x-ilr-export-legacy",
+   "learners"
+  ],
+  "notes": "Duplicates planted in the export must be removed; every planted issue is listed in Trainer Pack/Messy Data Key.xlsx"
+ },
+ {
+  "id": "ptn_x_crm_export_rows",
+  "category": "Commercial",
+  "question": "How many unique employer records should the cleaned old-CRM contact export contain?",
+  "sql": "SELECT COUNT(*) FROM employers",
+  "format": "int",
+  "sources": [
+   "ptn-x-crm-export-legacy",
+   "employers"
+  ],
+  "notes": "Remove planted duplicates; see Trainer Pack/Messy Data Key.xlsx"
+ },
+ {
+  "id": "ptn_x_account_standard_comments",
+  "category": "Commercial",
+  "question": "What do reviewers query in the draft Employer Account Management Standard 2027?",
+  "answer": "{{person:P003}} (CFO) questions offering Strategic accounts a free Copilot bootcamp worth £9,500 without a margin check; {{person:P024}} says monthly contact for every Key account is not possible with three client partners; {{person:P004}} asks for the 15% Red threshold to be agreed with Delivery before it is written into QBR packs.",
+  "sources": [
+   "ptn-x-account-standard-draft"
+  ]
+ },
+ {
+  "id": "qual_x_epa_comms_comments",
+  "category": "Quality",
+  "question": "Which open questions do reviewers raise on the draft EPA Results Communications Procedure?",
+  "answer": "{{person:P005}} asks for result letters to go within 2 working days of the EPAO notification, not 5; {{person:P022}} points out that the ILR achievement date must be the EPA date, not the letter date; {{person:P027}} asks for written consent before any apprentice is named in news posts or on LinkedIn.",
+  "sources": [
+   "qual-x-epa-comms-draft"
+  ]
+ }
+]

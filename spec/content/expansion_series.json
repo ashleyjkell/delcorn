@@ -1,0 +1,1054 @@
+[
+ {
+  "id": "dlv-x-review-records",
+  "type": "series",
+  "site": "delivery",
+  "library": "Learner Files",
+  "folder": "{{row.academy}}/{{row.employer_name}}",
+  "sql": "SELECT l.learner_id, l.uln, l.first_name, l.last_name, l.programme_code, p.programme_name, p.level, l.academy,\n strftime('%d/%m/%Y', l.start_date) AS start_uk, strftime('%d/%m/%Y', l.planned_end_date) AS end_uk, l.otj_hours_planned, l.otj_expected_to_date, l.otj_hours_logged,\n ROUND(100.0*l.otj_hours_logged/NULLIF(l.otj_expected_to_date,0),1) AS otj_pct,\n MAX(l.otj_expected_to_date - l.otj_hours_logged, 0) AS otj_gap, l.functional_skills_required,\n CASE l.als_support WHEN 1 THEN 'Yes - additional learning support plan in place' ELSE 'None identified' END AS als,\n e.employer_name, e.primary_contact, e.contact_role, em.full_name AS coach_name, CASE WHEN l.academy IN ('Leadership Academy','People Academy') THEN 'P013' ELSE 'P012' END AS dm,\n CASE WHEN l.academy IN ('Leadership Academy','People Academy') THEN 'Laura Chen' ELSE 'Sam Patel' END AS dm_name,\n r.review_id, r.review_number, r.review_date, strftime('%d/%m/%Y', r.review_date) AS review_uk, r.otj_hours_to_date, r.rag AS review_rag,\n r.wellbeing_check, r.coach_summary, r.next_steps, r.signed_status, strftime('%d/%m/%Y', date(r.review_date,'+84 days')) AS next_due_uk,\n CASE WHEN date(r.review_date,'+84 days') < '2026-11-05' THEN 'OVERDUE - the next review was due ' || strftime('%d/%m/%Y', date(r.review_date,'+84 days')) || ' and has not yet been held. Book it within 5 working days.' ELSE 'Next review due by ' || strftime('%d/%m/%Y', date(r.review_date,'+84 days')) || ' (12 weeks).' END AS next_due_text,\n CASE r.rag\n   WHEN 'Green' THEN 'On track. Off-the-job hours are at or above 92% of the expected profile and evidence is being uploaded regularly. The focus for the next period is stretch: higher-grade criteria and a workplace project the employer values.'\n   WHEN 'Amber' THEN 'Slightly behind. Off-the-job hours are between 78% and 92% of the expected profile. A catch-up plan has been agreed below and progress will be checked informally at the next 1:1 rather than waiting for the next review.'\n   ELSE 'At risk. Off-the-job hours are under 78% of the expected profile. Under the At-Risk Learner Escalation Process this record has been shared with the delivery manager, who will contact the employer within 5 working days.' END AS rag_text,\n CASE r.wellbeing_check\n   WHEN 'No concerns' THEN 'The apprentice reported no wellbeing concerns.'\n   WHEN 'Workload pressure' THEN 'The apprentice described workload pressure in their role. Protected learning time was discussed with the line manager present or will be raised with them by the coach.'\n   WHEN 'Personal circumstances' THEN 'The apprentice mentioned personal circumstances affecting study. Signposting to the Learner Support team and the wellbeing guide was offered; no safeguarding concern was identified.'\n   ELSE 'The coach referred the apprentice to the Learner Support team, with consent, for additional support. Details are held by Learner Support, not in this record.' END AS wellbeing_text,\n CASE WHEN r.employer_attended = 1 THEN 'Yes - ' || e.primary_contact || ' or the line manager attended' ELSE 'No - employer did not attend; coach to send the record for comment and signature' END AS employer_text,\n CASE l.functional_skills_required WHEN 'None' THEN 'Functional Skills exempt (prior attainment evidenced at enrolment).' ELSE 'Functional Skills still required: ' || l.functional_skills_required || '. Tutor: Emily Barker. Must be achieved before gateway.' END AS fs_text\nFROM learners l JOIN programmes p USING(programme_code) JOIN employers e USING(employer_id)\n JOIN employees em ON em.employee_id = l.coach_id\n JOIN progress_reviews r ON r.learner_id = l.learner_id AND r.review_number = (SELECT MAX(review_number) FROM progress_reviews x WHERE x.learner_id = l.learner_id)\nWHERE l.status = 'Active' AND CAST(substr(l.learner_id, 4) AS INT) % 27 = 0 AND l.learner_id NOT IN ('LRN20533','LRN21779','LRN21477','LRN20635','LRN20610','LRN20396','LRN20203','LRN22091','LRN20809','LRN20658','LRN21612','LRN20123')\nORDER BY l.academy, l.learner_id",
+  "filename": "Progress Review {{row.review_number}} - {{row.learner_id}} {{row.first_name}} {{row.last_name}}",
+  "author": "{{row.dm}}",
+  "classification": "Confidential",
+  "category": "Progress Review",
+  "doc_type_label": "Tripartite Progress Review Record",
+  "tags": [
+   "progress review",
+   "{{row.programme_code}}",
+   "{{row.review_rag}}"
+  ],
+  "template": {
+   "type": "docx",
+   "title": "Progress Review {{row.review_number}} — {{row.first_name}} {{row.last_name}} ({{row.programme_code}})",
+   "created": "{{row.review_date}}",
+   "modified": "{{row.review_date}}",
+   "version": "1.0",
+   "status": "{{row.signed_status}}",
+   "doc_control": false,
+   "summary": "Record of tripartite progress review {{row.review_number}} ({{row.review_id}}) for {{row.first_name}} {{row.last_name}}, {{row.programme_name}} apprentice at {{row.employer_name}}, held {{row.review_uk}} - rated {{row.review_rag}}.",
+   "blocks": [
+    {
+     "kv": [
+      [
+       "Review ID",
+       "{{row.review_id}}"
+      ],
+      [
+       "Review number",
+       "{{row.review_number}}"
+      ],
+      [
+       "Date held",
+       "{{row.review_uk}}"
+      ],
+      [
+       "Apprentice",
+       "{{row.first_name}} {{row.last_name}} ({{row.learner_id}}, ULN {{row.uln}})"
+      ],
+      [
+       "Programme",
+       "{{row.programme_code}} {{row.programme_name}}, Level {{row.level}} - {{row.academy}}"
+      ],
+      [
+       "Employer",
+       "{{row.employer_name}}"
+      ],
+      [
+       "Employer contact",
+       "{{row.primary_contact}}, {{row.contact_role}}"
+      ],
+      [
+       "Skills coach",
+       "{{row.coach_name}}"
+      ],
+      [
+       "Delivery manager",
+       "{{row.dm_name}}"
+      ],
+      [
+       "Programme dates",
+       "{{row.start_uk}} to {{row.end_uk}} (planned)"
+      ]
+     ]
+    },
+    {
+     "h1": "1. Progress rating"
+    },
+    {
+     "p": "Rating at this review: **{{row.review_rag}}**. {{row.rag_text}}"
+    },
+    {
+     "kv": [
+      [
+       "OTJ hours planned (whole programme)",
+       "{{row.otj_hours_planned}}"
+      ],
+      [
+       "OTJ hours recorded at this review",
+       "{{row.otj_hours_to_date}}"
+      ],
+      [
+       "OTJ expected to date (5 Nov 2026)",
+       "{{row.otj_expected_to_date}}"
+      ],
+      [
+       "OTJ logged to date (5 Nov 2026)",
+       "{{row.otj_hours_logged}} ({{row.otj_pct}}% of expected)"
+      ],
+      [
+       "Hours to catch up",
+       "{{row.otj_gap}}"
+      ]
+     ]
+    },
+    {
+     "h1": "2. Coach summary"
+    },
+    {
+     "p": "{{row.coach_summary}}"
+    },
+    {
+     "h1": "3. Wellbeing and support"
+    },
+    {
+     "p": "{{row.wellbeing_text}}"
+    },
+    {
+     "kv": [
+      [
+       "Additional learning support",
+       "{{row.als}}"
+      ],
+      [
+       "Functional Skills",
+       "{{row.fs_text}}"
+      ]
+     ]
+    },
+    {
+     "h1": "4. Employer involvement"
+    },
+    {
+     "kv": [
+      [
+       "Employer attended",
+       "{{row.employer_text}}"
+      ],
+      [
+       "Signature status",
+       "{{row.signed_status}}"
+      ]
+     ]
+    },
+    {
+     "h1": "5. Agreed actions"
+    },
+    {
+     "bullets": [
+      "{{row.next_steps}}",
+      "Log off-the-job training in Aptiva at least weekly",
+      "{{row.next_due_text}}"
+     ]
+    },
+    {
+     "h1": "6. Review history"
+    },
+    {
+     "table": {
+      "sql": "SELECT review_number AS 'No.', strftime('%d/%m/%Y', review_date) AS Date, otj_hours_to_date AS 'OTJ hrs', rag AS RAG, CASE employer_attended WHEN 1 THEN 'Yes' ELSE 'No' END AS 'Employer present', wellbeing_check AS Wellbeing, next_steps AS 'Next steps' FROM progress_reviews WHERE learner_id = '{{row.learner_id}}' ORDER BY review_number",
+      "caption": "All tripartite reviews recorded in Aptiva for {{row.learner_id}}"
+     }
+    },
+    {
+     "callout": "This record is personal data. Store it only in the learner's folder; do not copy it into Teams chats or email it outside Delcorn and the employer.",
+     "title": "Confidential"
+    }
+   ]
+  }
+ },
+ {
+  "id": "qual-x-epa-letters",
+  "type": "series",
+  "site": "quality",
+  "library": "Gateway & EPA",
+  "folder": "EPA Result Letters/{{row.month_label}}",
+  "sql": "SELECT r.epa_id, r.learner_id, r.programme_code, r.epao, r.grade, r.first_attempt, r.epa_date,\n strftime('%d/%m/%Y', r.gateway_date) AS gateway_uk, strftime('%d/%m/%Y', r.epa_date) AS epa_uk, strftime('%d/%m/%Y', r.certificate_date) AS cert_uk,\n strftime('%Y-%m', r.epa_date) || ' ' || CASE strftime('%m', r.epa_date) WHEN '07' THEN 'July' WHEN '08' THEN 'August' WHEN '09' THEN 'September' WHEN '10' THEN 'October' ELSE 'November' END AS month_label,\n CAST(julianday(r.epa_date) - julianday(r.gateway_date) AS INT) AS gateway_days,\n l.first_name, l.last_name, l.uln, l.email, strftime('%d/%m/%Y', l.start_date) AS start_uk, l.otj_hours_planned, l.otj_hours_logged,\n p.programme_name, p.standard, p.level, p.grading, e.employer_name, e.primary_contact, e.contact_role,\n COALESCE(em.full_name, 'your skills coach') AS coach_name,\n (SELECT COUNT(*) FROM progress_reviews x WHERE x.learner_id = r.learner_id) AS reviews,\n CASE r.grade\n   WHEN 'Distinction' THEN 'This is the highest grade available for your apprenticeship standard, awarded to a small proportion of apprentices who show exceptional application of their knowledge, skills and behaviours.'\n   WHEN 'Merit' THEN 'A Merit recognises performance above the pass standard across the assessment methods, with clear evidence of higher-level application in the workplace.'\n   ELSE CASE p.grading WHEN 'DP' THEN 'You have met all of the pass criteria for the standard. (This standard is graded Distinction or Pass only.)' ELSE 'You have met all of the pass criteria for the standard across every assessment method.' END END AS grade_text,\n CASE r.first_attempt WHEN 1 THEN 'You achieved this result at your first attempt.' ELSE 'You achieved this result following a re-sit or re-take of one assessment method.' END AS attempt_text,\n CASE WHEN r.certificate_date <= '2026-11-05' THEN 'Your certificate was issued by the Department for Education on ' || strftime('%d/%m/%Y', r.certificate_date) || ' and has been sent to your personal email address.' ELSE 'We requested your certificate on your behalf and expect it to be issued by ' || strftime('%d/%m/%Y', r.certificate_date) || '. It will be sent to your personal email address.' END AS cert_text,\n CASE WHEN r.epa_date < '2026-08-01' THEN '2025/26' ELSE '2026/27' END AS ay\nFROM epa_results r JOIN learners l USING(learner_id) JOIN programmes p ON p.programme_code = r.programme_code\n JOIN employers e ON e.employer_id = l.employer_id LEFT JOIN employees em ON em.employee_id = l.coach_id\nWHERE r.epa_date >= '2026-07-01' ORDER BY r.epa_date, r.epa_id",
+  "filename": "EPA Result Letter - {{row.epa_id}} {{row.first_name}} {{row.last_name}}",
+  "author": "P022",
+  "classification": "Confidential",
+  "category": "Letter",
+  "doc_type_label": "EPA Result Letter",
+  "tags": [
+   "EPA",
+   "result",
+   "{{row.grade}}",
+   "{{row.programme_code}}"
+  ],
+  "template": {
+   "type": "pdf",
+   "title": "Your end-point assessment result — {{row.first_name}} {{row.last_name}}",
+   "created": "{{row.epa_date}}",
+   "modified": "{{row.epa_date}}",
+   "version": "1.0",
+   "status": "Issued",
+   "doc_control": false,
+   "summary": "EPA result letter ({{row.epa_id}}) to {{row.first_name}} {{row.last_name}} at {{row.employer_name}}: {{row.programme_name}} graded {{row.grade}} by {{row.epao}} on {{row.epa_uk}}.",
+   "blocks": [
+    {
+     "kv": [
+      [
+       "Our reference",
+       "{{row.epa_id}} / {{row.learner_id}}"
+      ],
+      [
+       "Date",
+       "{{row.epa_uk}}"
+      ],
+      [
+       "To",
+       "{{row.first_name}} {{row.last_name}}, {{row.employer_name}}"
+      ],
+      [
+       "Copy to",
+       "{{row.primary_contact}}, {{row.contact_role}}"
+      ]
+     ]
+    },
+    {
+     "p": "Dear {{row.first_name}},"
+    },
+    {
+     "p": "**Congratulations - you have passed your end-point assessment for the {{row.standard}} apprenticeship standard (Level {{row.level}}) with a grade of {{row.grade}}.**"
+    },
+    {
+     "p": "{{row.grade_text}} {{row.attempt_text}}"
+    },
+    {
+     "h2": "Your result"
+    },
+    {
+     "kv": [
+      [
+       "Programme",
+       "{{row.programme_code}} {{row.programme_name}}"
+      ],
+      [
+       "Standard",
+       "{{row.standard}}, Level {{row.level}} (grading: {{row.grading}})"
+      ],
+      [
+       "End-point assessment organisation",
+       "{{row.epao}}"
+      ],
+      [
+       "Gateway",
+       "{{row.gateway_uk}}"
+      ],
+      [
+       "Assessment completed",
+       "{{row.epa_uk}} ({{row.gateway_days}} days after gateway)"
+      ],
+      [
+       "Grade",
+       "**{{row.grade}}**"
+      ],
+      [
+       "Programme start",
+       "{{row.start_uk}}"
+      ],
+      [
+       "Off-the-job hours logged",
+       "{{row.otj_hours_logged}} of {{row.otj_hours_planned}} planned"
+      ],
+      [
+       "Progress reviews held",
+       "{{row.reviews}}"
+      ],
+      [
+       "Academic year of achievement",
+       "{{row.ay}}"
+      ]
+     ]
+    },
+    {
+     "h2": "Your certificate"
+    },
+    {
+     "p": "{{row.cert_text}} Please check that your name is spelled correctly and let us know within 14 days if anything is wrong."
+    },
+    {
+     "h2": "What happens next"
+    },
+    {
+     "bullets": [
+      "You will be invited to the Delcorn alumni network and our next celebration event.",
+      "We will ask you to complete a short exit survey - it takes five minutes and helps us improve the programme for the next cohort.",
+      "Your Aptiva e-portfolio stays available for 12 months so you can download your evidence.",
+      "If you would like to progress to a higher-level programme, speak to {{row.coach_name}} or your employer about next steps."
+     ]
+    },
+    {
+     "h2": "How results compare"
+    },
+    {
+     "table": {
+      "sql": "SELECT grade AS Grade, COUNT(*) AS Apprentices, ROUND(100.0*COUNT(*)/(SELECT COUNT(*) FROM epa_results WHERE programme_code='{{row.programme_code}}' AND epa_date BETWEEN '2025-08-01' AND '2026-10-31'),1) || '%' AS Share FROM epa_results WHERE programme_code = '{{row.programme_code}}' AND epa_date BETWEEN '2025-08-01' AND '2026-10-31' GROUP BY grade ORDER BY CASE grade WHEN 'Distinction' THEN 1 WHEN 'Merit' THEN 2 ELSE 3 END",
+      "caption": "{{row.programme_code}} EPA grades at Delcorn, 1 August 2025 to 31 October 2026 (anonymised)"
+     }
+    },
+    {
+     "p": "On behalf of everyone at Delcorn, thank you for your hard work, and thank you to {{row.employer_name}} for supporting you throughout. If you have any questions about your result, please contact the Quality team at quality@delcorn.co.uk quoting {{row.epa_id}}."
+    },
+    {
+     "signature": "P009",
+     "date": "{{row.epa_date}}"
+    }
+   ]
+  }
+ },
+ {
+  "id": "ptn-x-account-summaries",
+  "type": "series",
+  "site": "partnerships",
+  "library": "Account Plans",
+  "folder": "Account Summaries/{{row.tier}}",
+  "sql": "SELECT * , ROUND(100.0*red/NULLIF(active,0),1) AS red_pct,\n CASE WHEN active > 0 AND 1.0*red/active >= 0.15 THEN 'Red learners are ' || ROUND(100.0*red/active,1) || '% of active apprentices - above the 15% threshold. Agree a joint OTJ recovery plan with ' || primary_contact || ' at the next account meeting.'\n      WHEN overdue > 0 THEN overdue || ' progress review(s) are overdue. Ask the delivery manager to confirm dates before the next account call.'\n      ELSE 'Delivery is on track: no overdue reviews and Red learners below the 15% threshold.' END AS delivery_text,\n CASE tier WHEN 'Strategic' THEN 'Strategic account: monthly contact, quarterly business review with an executive sponsor, annual account plan.'\n           WHEN 'Key' THEN 'Key account: monthly contact and a quarterly business review led by the account manager.'\n           ELSE 'Standard account: quarterly contact and an annual review.' END AS tier_text,\n CASE WHEN levy_payer = 1 THEN 'Levy payer - annual levy c. £' || printf('%,d', annual_levy_gbp) || '. Check the DAS account (' || das_account_id || ') for funds due to expire.' ELSE 'Non-levy employer - 5% co-investment invoiced on each start (95% government funded).' END AS levy_text\nFROM (SELECT e.employer_id, e.employer_name, e.sector, e.size_band, e.region, e.tier, e.status, e.levy_payer, e.annual_levy_gbp, e.das_account_id,\n  strftime('%d/%m/%Y', e.relationship_start) AS since_uk, e.primary_contact, e.contact_role, e.contact_email, e.target_learners, e.account_manager_id,\n  am.full_name AS am_name,\n  (SELECT COUNT(*) FROM learners l WHERE l.employer_id = e.employer_id AND l.status IN ('Active','Break in learning','Gateway','EPA')) AS in_learning,\n  (SELECT COUNT(*) FROM learners l WHERE l.employer_id = e.employer_id AND l.status = 'Active') AS active,\n  (SELECT COUNT(*) FROM learners l WHERE l.employer_id = e.employer_id AND l.status = 'Active' AND l.progress_rag = 'Red') AS red,\n  (SELECT COUNT(*) FROM learners l WHERE l.employer_id = e.employer_id AND l.status = 'Active' AND l.next_review_due < '2026-11-05') AS overdue,\n  (SELECT COUNT(*) FROM learners l WHERE l.employer_id = e.employer_id AND l.status = 'Completed') AS completed,\n  (SELECT COUNT(*) FROM learners l WHERE l.employer_id = e.employer_id AND l.status = 'Withdrawn') AS withdrawn,\n  (SELECT ROUND(100.0*SUM(l.otj_hours_logged)/NULLIF(SUM(l.otj_expected_to_date),0),1) FROM learners l WHERE l.employer_id = e.employer_id AND l.status = 'Active') AS otj_pct,\n  (SELECT COUNT(*) FROM opportunities o WHERE o.employer_id = e.employer_id AND o.stage NOT LIKE 'Closed%') AS open_opps,\n  (SELECT COALESCE(SUM(o.weighted_value_gbp),0) FROM opportunities o WHERE o.employer_id = e.employer_id AND o.stage NOT LIKE 'Closed%') AS weighted_pipeline,\n  (SELECT ROUND(100.0*(SUM(f.nps_category='Promoter') - SUM(f.nps_category='Detractor'))/COUNT(*),0) FROM learner_feedback f JOIN learners l USING(learner_id) WHERE l.employer_id = e.employer_id AND f.response_date >= '2025-11-05') AS nps,\n  (SELECT COUNT(*) FROM learner_feedback f JOIN learners l USING(learner_id) WHERE l.employer_id = e.employer_id AND f.response_date >= '2025-11-05') AS responses\n FROM employers e JOIN employees am ON am.employee_id = e.account_manager_id\n WHERE e.status = 'Active' AND (SELECT COUNT(*) FROM learners l WHERE l.employer_id = e.employer_id AND l.status IN ('Active','Break in learning','Gateway','EPA')) >= 15)\nORDER BY CASE tier WHEN 'Strategic' THEN 1 WHEN 'Key' THEN 2 ELSE 3 END, in_learning DESC",
+  "filename": "Account Summary - {{row.employer_name}} - November 2026",
+  "author": "{{row.account_manager_id}}",
+  "classification": "Confidential",
+  "category": "Account Summary",
+  "doc_type_label": "Employer Account Summary",
+  "tags": [
+   "account summary",
+   "{{row.tier}}",
+   "{{row.sector}}"
+  ],
+  "template": {
+   "type": "docx",
+   "title": "Account Summary — {{row.employer_name}} (November 2026)",
+   "created": "2026-11-04",
+   "modified": "2026-11-04",
+   "version": "1.0",
+   "status": "Final",
+   "doc_control": false,
+   "summary": "One-page account summary for {{row.employer_name}} ({{row.tier}}, {{row.sector}}): {{row.in_learning}} apprentices in learning, {{row.red}} Red, {{row.overdue}} overdue reviews, weighted pipeline £{{row.weighted_pipeline|int}}.",
+   "blocks": [
+    {
+     "kv": [
+      [
+       "Employer",
+       "{{row.employer_name}} ({{row.employer_id}})"
+      ],
+      [
+       "Sector / size",
+       "{{row.sector}} - {{row.size_band}}"
+      ],
+      [
+       "Region",
+       "{{row.region}}"
+      ],
+      [
+       "Account tier",
+       "{{row.tier}}"
+      ],
+      [
+       "Customer since",
+       "{{row.since_uk}}"
+      ],
+      [
+       "Main contact",
+       "{{row.primary_contact}}, {{row.contact_role}} ({{row.contact_email}})"
+      ],
+      [
+       "Account manager",
+       "{{row.am_name}}"
+      ],
+      [
+       "Funding",
+       "{{row.levy_text}}"
+      ]
+     ]
+    },
+    {
+     "p": "{{row.tier_text}}"
+    },
+    {
+     "h1": "1. Apprentices at a glance"
+    },
+    {
+     "kv": [
+      [
+       "In learning (active, break, gateway, EPA)",
+       "{{row.in_learning}} (target {{row.target_learners}})"
+      ],
+      [
+       "Active",
+       "{{row.active}}"
+      ],
+      [
+       "Active rated Red",
+       "{{row.red}} ({{row.red_pct}}%)"
+      ],
+      [
+       "Overdue progress reviews",
+       "{{row.overdue}}"
+      ],
+      [
+       "OTJ logged vs expected (active)",
+       "{{row.otj_pct}}%"
+      ],
+      [
+       "Completed to date",
+       "{{row.completed}}"
+      ],
+      [
+       "Withdrawn to date",
+       "{{row.withdrawn}}"
+      ],
+      [
+       "Learner NPS, last 12 months",
+       "{{row.nps}} ({{row.responses}} responses)"
+      ]
+     ]
+    },
+    {
+     "callout": "{{row.delivery_text}}",
+     "title": "Delivery position"
+    },
+    {
+     "table": {
+      "sql": "SELECT l.programme_code AS Code, p.programme_name AS Programme, SUM(l.status='Active') AS Active, SUM(l.status='Break in learning') AS 'Break', SUM(l.status IN ('Gateway','EPA')) AS 'Gateway/EPA', SUM(l.status='Active' AND l.progress_rag='Red') AS Red, SUM(l.status='Completed') AS Completed FROM learners l JOIN programmes p USING(programme_code) WHERE l.employer_id = '{{row.employer_id}}' GROUP BY 1,2 HAVING SUM(l.status IN ('Active','Break in learning','Gateway','EPA','Completed')) > 0 ORDER BY 3 DESC",
+      "caption": "Apprentices by programme and status"
+     }
+    },
+    {
+     "h1": "2. Achievement"
+    },
+    {
+     "table": {
+      "sql": "SELECT r.grade AS Grade, COUNT(*) AS Results, SUM(r.first_attempt) AS 'First attempt' FROM epa_results r JOIN learners l USING(learner_id) WHERE l.employer_id = '{{row.employer_id}}' GROUP BY 1 ORDER BY CASE r.grade WHEN 'Distinction' THEN 1 WHEN 'Merit' THEN 2 ELSE 3 END",
+      "caption": "EPA results for this employer's apprentices (all years)"
+     }
+    },
+    {
+     "h1": "3. Learners needing attention"
+    },
+    {
+     "table": {
+      "sql": "SELECT l.learner_id AS 'Learner ID', l.first_name || ' ' || l.last_name AS Apprentice, l.programme_code AS Prog, ROUND(100.0*l.otj_hours_logged/NULLIF(l.otj_expected_to_date,0),0) || '%' AS 'OTJ %', COALESCE(strftime('%d/%m/%Y', l.next_review_due), '-') AS 'Next review due' FROM learners l WHERE l.employer_id = '{{row.employer_id}}' AND l.status = 'Active' AND (l.progress_rag = 'Red' OR l.next_review_due < '2026-11-05') ORDER BY l.progress_rag DESC, l.next_review_due LIMIT 12",
+      "caption": "Active apprentices rated Red or with an overdue review (max 12 shown)"
+     }
+    },
+    {
+     "h1": "4. Pipeline"
+    },
+    {
+     "p": "Open opportunities: {{row.open_opps}}; weighted value £{{row.weighted_pipeline|int}}."
+    },
+    {
+     "table": {
+      "sql": "SELECT opp_id AS ID, programme_name AS Programme, stage AS Stage, est_starts AS Starts, printf('£%,d', est_value_gbp) AS Value, strftime('%d/%m/%Y', expected_close) AS 'Expected close', funding_route AS Funding FROM opportunities WHERE employer_id = '{{row.employer_id}}' ORDER BY CASE WHEN stage LIKE 'Closed%' THEN 1 ELSE 0 END, expected_close",
+      "caption": "All opportunities in PipelineHQ for this employer"
+     }
+    },
+    {
+     "p": "Prepared by {{row.am_name}} from Aptiva and PipelineHQ data as at 5 November 2026. Figures change daily - check the live systems before quoting them to the customer."
+    }
+   ]
+  }
+ },
+ {
+  "id": "qual-x-obs-reports",
+  "type": "series",
+  "site": "quality",
+  "library": "Observations",
+  "folder": "Observation Reports/{{row.academy}}",
+  "sql": "SELECT o.*, strftime('%d/%m/%Y', o.obs_date) AS obs_uk, ob.full_name AS observer_name, ob.job_title AS observer_title,\n COALESCE(c.active_learners, '-') AS caseload, COALESCE(c.caseload_target, '-') AS caseload_target, COALESCE(c.red, '-') AS red, COALESCE(c.overdue_reviews, '-') AS overdue,\n (SELECT COUNT(*) FROM coach_observations x WHERE x.coach_id = o.coach_id AND x.obs_date < o.obs_date) AS prior_obs,\n COALESCE((SELECT x.grade || ' (' || strftime('%d/%m/%Y', x.obs_date) || ')' FROM coach_observations x WHERE x.coach_id = o.coach_id AND x.obs_date < o.obs_date ORDER BY x.obs_date DESC LIMIT 1), 'None - first formal observation') AS prior_grade,\n CASE o.grade\n   WHEN 'Strong' THEN 'Learning in this session was highly effective. Activities were sequenced well and consistently linked to the apprentice''s KSBs and workplace, and the apprentice was stretched towards the higher grade criteria.'\n   WHEN 'Secure' THEN 'Learning in this session was effective. The session was well planned and relevant and the apprentice made clear progress; targets were mostly specific. The development point below would increase impact further.'\n   WHEN 'Developing' THEN 'Some learning took place, but planning, questioning or target setting were inconsistent and the apprentice''s understanding was not always checked. A development plan has been agreed.'\n   ELSE 'Learning was not sufficiently effective in this session. There were significant weaknesses that put the apprentice''s progress at risk. A support plan and re-observation within 6 weeks are mandatory under the Observation of Coaching Framework.' END AS grade_text,\n CASE o.development_area\n   WHEN 'Use Aptiva evidence more during the session' THEN 'Open the apprentice''s Aptiva portfolio during every session and use recent evidence to check progress against KSBs.'\n   WHEN 'Check understanding more frequently' THEN 'Plan three or four checking questions per session and ask the apprentice to explain concepts back in their own words.'\n   WHEN 'Set sharper, measurable targets' THEN 'Set SMART targets that name the KSB, the evidence and a date; review last session''s targets at the start of each session.'\n   WHEN 'Embed Prevent / British values discussion more naturally' THEN 'Link Prevent and British values to the apprentice''s workplace (e.g. online safety, data ethics, respectful teams) rather than as a separate checklist item.'\n   WHEN 'Stretch more able learners' THEN 'Use the Distinction criteria explicitly and set one stretch task per session for apprentices working at Merit or above.'\n   ELSE 'Invite the line manager to the final 15 minutes of reviews and agree one workplace action with them.' END AS dev_action,\n CASE WHEN o.grade = 'Requires improvement' THEN 'Support plan agreed; re-observation by ' || strftime('%d/%m/%Y', date(o.obs_date,'+42 days')) || ' (6 weeks).'\n      WHEN o.grade = 'Developing' THEN 'Development plan agreed; re-observation within one term, by ' || strftime('%d/%m/%Y', date(o.obs_date,'+90 days')) || '.'\n      WHEN o.follow_up_required = 1 THEN 'Follow-up check-in with the observer agreed.'\n      ELSE 'No formal follow-up required. Strength to be shared at the next academy standardisation session.' END AS follow_text,\n CASE WHEN o.grade IN ('Requires improvement','Developing') OR o.follow_up_required = 1 THEN 'Yes' ELSE 'No' END AS follow_flag,\n CASE WHEN o.grade IN ('Strong','Secure') THEN 'Session plan shared in advance; objectives clearly linked to the apprentice''s current module and previous targets.' ELSE 'Objectives were not shared in advance and the session drifted from the planned module for part of the time.' END AS ev_planning,\n CASE WHEN o.strength LIKE 'Skilful questioning%' THEN 'Strength: open, probing questions made the apprentice reflect and justify decisions.' WHEN o.development_area = 'Check understanding more frequently' THEN 'Development area: understanding was assumed rather than checked; few questions beyond recall.' WHEN o.grade IN ('Strong','Secure') THEN 'Questioning checked understanding at key points.' ELSE 'Questioning was mostly closed and did not always check understanding.' END AS ev_questioning,\n CASE WHEN o.strength IN ('Clear links between KSBs and workplace tasks','Effective use of real employer data in examples') THEN 'Strength: ' || lower(substr(o.strength,1,1)) || substr(o.strength,2) || '.' WHEN o.development_area = 'Use Aptiva evidence more during the session' THEN 'KSBs discussed, but the apprentice''s Aptiva evidence was not used to show progress.' WHEN o.development_area = 'Improve employer involvement in review' THEN 'Workplace links made by the coach, but the employer was not involved.' ELSE 'Activities referenced the apprentice''s role and the relevant KSBs.' END AS ev_ksb,\n CASE WHEN o.strength = 'Strong rapport and wellbeing check-in' THEN 'Strength: warm rapport and a genuine wellbeing check-in at the start.' WHEN o.development_area LIKE 'Embed Prevent%' THEN 'Wellbeing checked, but Prevent / British values were covered as a tick-box question rather than in context.' ELSE 'Wellbeing check completed; safeguarding and Prevent touched on appropriately for the session type.' END AS ev_pd,\n CASE WHEN o.strength = 'Highly personalised targets' THEN 'Strength: targets were specific, personalised and owned by the apprentice.' WHEN o.development_area = 'Set sharper, measurable targets' THEN 'Development area: targets such as ''keep going with the module'' were not measurable.' WHEN o.development_area = 'Stretch more able learners' THEN 'Targets were achievable but did not stretch the apprentice towards higher grades.' ELSE 'Targets recorded in Aptiva at the end of the session.' END AS ev_targets\nFROM coach_observations o JOIN employees ob ON ob.employee_id = o.observer_id LEFT JOIN coach_caseloads c ON c.coach_id = o.coach_id\nWHERE o.obs_date >= '2026-05-01' ORDER BY o.obs_date, o.obs_id",
+  "filename": "Observation Report - {{row.obs_id}} {{row.coach_name}} {{row.obs_date}}",
+  "author": "{{row.observer_id}}",
+  "classification": "Confidential",
+  "category": "Observation Report",
+  "doc_type_label": "Observation of Coaching Record",
+  "tags": [
+   "observation",
+   "{{row.grade}}",
+   "{{row.academy}}"
+  ],
+  "template": {
+   "type": "docx",
+   "title": "Observation Report — {{row.coach_name}}, {{row.obs_uk}}",
+   "created": "{{row.obs_date}}",
+   "modified": "{{row.obs_date}}",
+   "version": "1.0",
+   "status": "Final",
+   "doc_control": false,
+   "summary": "Observation {{row.obs_id}} of {{row.coach_name}} ({{row.academy}}) by {{row.observer_name}} on {{row.obs_uk}}: {{row.session_type}}, graded {{row.grade}}; follow-up {{row.follow_flag}}.",
+   "blocks": [
+    {
+     "kv": [
+      [
+       "Observation ID",
+       "{{row.obs_id}}"
+      ],
+      [
+       "Coach / tutor",
+       "{{row.coach_name}} ({{row.coach_id}})"
+      ],
+      [
+       "Academy",
+       "{{row.academy}}"
+      ],
+      [
+       "Observer",
+       "{{row.observer_name}}, {{row.observer_title}}"
+      ],
+      [
+       "Date",
+       "{{row.obs_uk}}"
+      ],
+      [
+       "Session type",
+       "{{row.session_type}}"
+      ],
+      [
+       "Grade",
+       "**{{row.grade}}**"
+      ],
+      [
+       "Previous observation",
+       "{{row.prior_grade}}"
+      ],
+      [
+       "Follow-up required",
+       "{{row.follow_flag}}"
+      ]
+     ]
+    },
+    {
+     "h1": "1. Overall judgement"
+    },
+    {
+     "p": "{{row.grade_text}}"
+    },
+    {
+     "h1": "2. Evidence against the focus areas"
+    },
+    {
+     "table": {
+      "columns": [
+       "Focus area",
+       "Evidence"
+      ],
+      "rows": [
+       [
+        "Planning",
+        "{{row.ev_planning}}"
+       ],
+       [
+        "Questioning and checking learning",
+        "{{row.ev_questioning}}"
+       ],
+       [
+        "KSB and workplace links",
+        "{{row.ev_ksb}}"
+       ],
+       [
+        "Personal development and safeguarding",
+        "{{row.ev_pd}}"
+       ],
+       [
+        "Target setting",
+        "{{row.ev_targets}}"
+       ]
+      ]
+     }
+    },
+    {
+     "h2": "Key strength"
+    },
+    {
+     "p": "{{row.strength}}."
+    },
+    {
+     "h2": "Development area"
+    },
+    {
+     "p": "{{row.development_area}}. **Agreed action:** {{row.dev_action}}"
+    },
+    {
+     "h1": "3. Follow-up"
+    },
+    {
+     "p": "{{row.follow_text}}"
+    },
+    {
+     "h1": "4. Caseload context"
+    },
+    {
+     "kv": [
+      [
+       "Active learners",
+       "{{row.caseload}} (target {{row.caseload_target}})"
+      ],
+      [
+       "Learners rated Red",
+       "{{row.red}}"
+      ],
+      [
+       "Overdue reviews",
+       "{{row.overdue}}"
+      ]
+     ]
+    },
+    {
+     "h1": "5. Observation history"
+    },
+    {
+     "table": {
+      "sql": "SELECT obs_id AS ID, strftime('%d/%m/%Y', obs_date) AS Date, session_type AS Session, grade AS Grade, development_area AS 'Development area' FROM coach_observations WHERE coach_id = '{{row.coach_id}}' ORDER BY obs_date",
+      "caption": "All formal observations of {{row.coach_name}}"
+     }
+    },
+    {
+     "p": "Verbal feedback was given within 2 working days. Individual observation records are confidential to the coach, their manager and the Quality team (Observation of Coaching Framework, section 6)."
+    }
+   ]
+  }
+ },
+ {
+  "id": "tech-x-incident-reports",
+  "type": "series",
+  "site": "tech",
+  "library": "Service Desk",
+  "folder": "Incident Reports/{{row.priority}}",
+  "sql": "SELECT t.*, strftime('%d/%m/%Y %H:%M', t.opened) AS opened_uk, COALESCE(strftime('%d/%m/%Y %H:%M', t.resolved), 'Not yet resolved') AS resolved_uk,\n COALESCE(t.resolution_hours, '-') AS res_hours,\n CASE WHEN t.status <> 'Resolved' THEN 'Open - SLA clock running' WHEN t.sla_met = 1 THEN 'Met' ELSE 'Missed by ' || ROUND(t.resolution_hours - t.sla_target_hours, 1) || ' hours' END AS sla_text,\n CASE t.priority WHEN 'P1' THEN 'P1 - Critical: a whole team, a live session or a security risk affected; 4-hour resolution target.' ELSE 'P2 - High: an individual unable to work or a group significantly degraded; 8-hour resolution target.' END AS priority_text,\n CASE t.category\n   WHEN 'Password / MFA reset' THEN 'User locked out of Microsoft 365 after repeated MFA prompts.'\n   WHEN 'Aptiva access / sync' THEN 'Aptiva evidence or OTJ entries not syncing; users unable to save or sign records.'\n   WHEN 'Copilot access & licensing' THEN 'Copilot unavailable in Word/Teams for a licensed user, or licence not applied after assignment.'\n   WHEN 'Data request' THEN 'Urgent data extract needed for a funding, board or audit deadline.'\n   WHEN 'Laptop hardware' THEN 'Laptop failed to boot or display before a scheduled learner session.'\n   WHEN 'Microsoft 365 / Outlook' THEN 'Outlook not sending or receiving mail; shared mailbox not loading.'\n   WHEN 'New starter setup' THEN 'New starter without a working account or device on their first day.'\n   WHEN 'Leaver / access removal' THEN 'Leaver account still active after the leaving date - access must be removed the same day.'\n   WHEN 'Peripherals' THEN 'Headset or dock failure immediately before a live workshop.'\n   WHEN 'Phishing report' THEN 'Suspicious email reported; possible credential entry.'\n   WHEN 'Power BI report' THEN 'Power BI dashboard failing to refresh ahead of a management meeting.'\n   ELSE 'Teams audio or video failing during live learner sessions.' END AS symptom,\n CASE t.category\n   WHEN 'Password / MFA reset' THEN 'Authenticator app re-registered after a phone change; sign-in risk checked in Entra ID.'\n   WHEN 'Aptiva access / sync' THEN 'Sync job restarted with Aptiva Systems support; affected records re-queued and checked.'\n   WHEN 'Copilot access & licensing' THEN 'Licence re-assigned and service plan enabled; user asked to sign out and back in.'\n   WHEN 'Data request' THEN 'Extract produced by Data & Systems from the reporting database and shared via a restricted SharePoint link.'\n   WHEN 'Laptop hardware' THEN 'Swap device issued from the Fenwick pool; faulty unit returned under the lease.'\n   WHEN 'Microsoft 365 / Outlook' THEN 'Outlook profile rebuilt and mailbox permissions re-applied.'\n   WHEN 'New starter setup' THEN 'Account and licences created and device enrolled in Intune same day.'\n   WHEN 'Leaver / access removal' THEN 'Account blocked, sessions revoked, mailbox converted to shared with manager access.'\n   WHEN 'Peripherals' THEN 'Replacement headset couriered; temporary loan from the office stock.'\n   WHEN 'Phishing report' THEN 'Message purged tenant-wide, sender blocked, password reset and sessions revoked for anyone who clicked.'\n   WHEN 'Power BI report' THEN 'Gateway credentials renewed and dataset refresh re-run.'\n   ELSE 'Teams client cache cleared and audio device drivers updated; live session moved to a backup link.' END AS fix,\n CASE t.category\n   WHEN 'Password / MFA reset' THEN 'Promote the self-service MFA re-registration guide in the IT Service Desk FAQ.'\n   WHEN 'Aptiva access / sync' THEN 'Raise recurrence with Aptiva Systems at the quarterly supplier review; ask for status-page alerts.'\n   WHEN 'Copilot access & licensing' THEN 'Check licence assignment groups before each Copilot wave go-live.'\n   WHEN 'Data request' THEN 'Add recurring board and funding extracts to the scheduled reports catalogue.'\n   WHEN 'Leaver / access removal' THEN 'HR to send leaver notifications at least 5 working days before the leaving date.'\n   WHEN 'Phishing report' THEN 'Repeat phishing awareness micro-training for the affected team.'\n   ELSE 'No systemic action; monitor for recurrence.' END AS prevention,\n (SELECT COUNT(*) FROM it_tickets x WHERE x.category = t.category AND x.opened BETWEEN datetime(t.opened, '-30 days') AND t.opened AND x.ticket_id <> t.ticket_id) AS similar_30d\nFROM it_tickets t WHERE t.priority IN ('P1','P2') AND t.opened >= '2026-07-01' ORDER BY t.opened",
+  "filename": "Incident Report - {{row.ticket_id}} {{row.category}}",
+  "author": "P034",
+  "classification": "Internal",
+  "category": "Incident Report",
+  "doc_type_label": "IT Incident Report",
+  "tags": [
+   "incident",
+   "{{row.priority}}",
+   "{{row.category}}"
+  ],
+  "template": {
+   "type": "docx",
+   "title": "Incident Report {{row.ticket_id}} — {{row.category}} ({{row.priority}})",
+   "created": "{{row.opened}}",
+   "modified": "{{row.opened}}",
+   "version": "1.0",
+   "status": "{{row.status}}",
+   "doc_control": false,
+   "summary": "{{row.priority}} incident {{row.ticket_id}} ({{row.category}}) raised by {{row.raised_by_name}} ({{row.department}}) on {{row.opened_uk}}; status {{row.status}}; SLA {{row.sla_text}}.",
+   "blocks": [
+    {
+     "kv": [
+      [
+       "Ticket",
+       "{{row.ticket_id}}"
+      ],
+      [
+       "Priority",
+       "{{row.priority_text}}"
+      ],
+      [
+       "Category",
+       "{{row.category}}"
+      ],
+      [
+       "Raised by",
+       "{{row.raised_by_name}} ({{row.raised_by}}), {{row.department}}"
+      ],
+      [
+       "Opened",
+       "{{row.opened_uk}}"
+      ],
+      [
+       "Resolved",
+       "{{row.resolved_uk}}"
+      ],
+      [
+       "Resolution time",
+       "{{row.res_hours}} hours (target {{row.sla_target_hours}})"
+      ],
+      [
+       "SLA",
+       "**{{row.sla_text}}**"
+      ],
+      [
+       "Assigned to",
+       "{{row.assigned_to}}"
+      ],
+      [
+       "Status",
+       "{{row.status}}"
+      ]
+     ]
+    },
+    {
+     "h1": "1. What happened"
+    },
+    {
+     "p": "{{row.symptom}} Reported via FixDesk by {{row.raised_by_name}}."
+    },
+    {
+     "h1": "2. Resolution"
+    },
+    {
+     "p": "{{row.fix}}"
+    },
+    {
+     "h1": "3. Pattern check"
+    },
+    {
+     "p": "Other '{{row.category}}' tickets in the 30 days before this incident: **{{row.similar_30d}}**."
+    },
+    {
+     "table": {
+      "sql": "SELECT ticket_id AS Ticket, strftime('%d/%m/%Y', opened) AS Opened, priority AS Pri, department AS Dept, status AS Status, COALESCE(resolution_hours, '-') AS 'Hours', CASE sla_met WHEN 1 THEN 'Met' WHEN 0 THEN 'Missed' ELSE '-' END AS SLA FROM it_tickets WHERE category = '{{row.category}}' AND opened BETWEEN datetime('{{row.opened}}', '-30 days') AND '{{row.opened}}' AND ticket_id <> '{{row.ticket_id}}' ORDER BY opened",
+      "caption": "Similar tickets in the previous 30 days"
+     }
+    },
+    {
+     "h1": "4. Follow-up"
+    },
+    {
+     "bullets": [
+      "{{row.prevention}}",
+      "Ticket reviewed at the weekly service desk stand-up; included in the monthly Service Desk Performance Report."
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "sg-x-case-summaries",
+  "type": "series",
+  "site": "safeguarding",
+  "library": "Case Management",
+  "folder": "Case Summaries/2026",
+  "sql": "SELECT s.*, strftime('%d/%m/%Y', s.date_raised) AS raised_uk, COALESCE(strftime('%d/%m/%Y', s.closed_date), 'Open') AS closed_uk,\n CASE WHEN s.status = 'Closed' THEN s.days_open ELSE CAST(julianday('2026-11-05') - julianday(s.date_raised) AS INT) END AS days_elapsed,\n l.programme_code, p.programme_name, l.academy, l.age_band, l.status AS learner_status, e.employer_name,\n COALESCE(rb.full_name, s.raised_by) AS raised_by_name, COALESCE(rb.job_title, '') AS raised_by_role,\n CASE WHEN l.age_band = '16-18' THEN 'Yes - apprentice aged 16-18; parent/carer contact considered by the DSL' ELSE 'No' END AS under18,\n CASE s.dsl_assigned WHEN 'P010' THEN 'Grace Adeyemi, Head of Safeguarding & DSL' ELSE 'Megan Taylor, Deputy DSL & Learner Support Lead' END AS dsl_name,\n CASE s.risk_level WHEN 'High' THEN 'Weekly DSL review while open' WHEN 'Medium' THEN 'Fortnightly review while open' ELSE 'Review at monthly case supervision' END AS review_freq,\n CASE s.category\n   WHEN 'Financial hardship' THEN 'Signposted to the learner hardship guidance and Citizens Advice; employer travel or equipment support explored with consent.'\n   WHEN 'Online safety' THEN 'Online safety advice given; evidence preserved; reporting routes explained; Information Security consulted where Delcorn systems were involved.'\n   WHEN 'Self-harm / suicidal ideation' THEN 'Immediate safety plan agreed with the apprentice; GP and crisis line details given; follow-up call within 24 hours.'\n   WHEN 'Workplace concern / bullying' THEN 'Concern discussed with the apprentice; with consent, raised with the employer''s HR contact; coach to check in at every session.'\n   WHEN 'Domestic abuse' THEN 'Risk assessed by the DSL; specialist domestic abuse service details provided; safe contact method agreed; no contact via the employer.'\n   WHEN 'Housing / homelessness' THEN 'Local authority housing options contacted with consent; emergency accommodation explored; study plan adjusted.'\n   WHEN 'Prevent / radicalisation' THEN 'Discussed with the local authority Prevent team; Channel referral considered; information shared on a need-to-know basis only.'\n   WHEN 'Mental health & wellbeing' THEN 'Wellbeing plan agreed; GP and EAP/NHS talking therapies signposted; reasonable adjustments to deadlines considered.'\n   WHEN 'Substance misuse' THEN 'Specialist support service details given; workplace safety considered with the DSL; follow-up agreed.'\n   ELSE 'Concern assessed by the DSL; support and follow-up agreed with the apprentice.' END AS actions_text,\n CASE s.status\n   WHEN 'Closed' THEN 'Closed on ' || strftime('%d/%m/%Y', s.closed_date) || ' after ' || s.days_open || ' days: support in place and no ongoing risk identified.'\n   WHEN 'Monitoring' THEN 'Monitoring: immediate risk reduced; coach check-ins continue and the case is reviewed at supervision. Consider closure if no new concerns by the next review.'\n   ELSE 'Open: active case. Actions below are in progress.' END AS status_text,\n CASE s.external_referral WHEN 1 THEN 'Yes - ' || s.referral_agency ELSE 'No external referral' END AS referral_text\nFROM safeguarding_concerns s JOIN learners l USING(learner_id) JOIN programmes p ON p.programme_code = l.programme_code\n JOIN employers e ON e.employer_id = l.employer_id LEFT JOIN employees rb ON rb.employee_id = s.raised_by\nWHERE s.date_raised >= '2026-01-01' ORDER BY s.case_id",
+  "filename": "Case Summary - {{row.case_id}}",
+  "author": "{{row.dsl_assigned}}",
+  "classification": "Highly Confidential",
+  "category": "Case Summary",
+  "doc_type_label": "Safeguarding Case Summary",
+  "tags": [
+   "safeguarding",
+   "case",
+   "{{row.risk_level}}"
+  ],
+  "template": {
+   "type": "docx",
+   "title": "Safeguarding Case Summary — {{row.case_id}}",
+   "created": "{{row.date_raised}}",
+   "modified": "2026-11-03",
+   "version": "1.0",
+   "status": "{{row.status}}",
+   "doc_control": false,
+   "summary": "DSL case summary {{row.case_id}} ({{row.category}}, {{row.risk_level}} risk, {{row.status}}) raised {{row.raised_uk}}. Highly Confidential - DSL team only.",
+   "blocks": [
+    {
+     "callout": "**HIGHLY CONFIDENTIAL - DSL team only.** Do not copy, forward, summarise in AI tools or move outside the Case Management library. Learner referred to by ID only; identity held in Aptiva Safeguarding.",
+     "title": "Restricted"
+    },
+    {
+     "kv": [
+      [
+       "Case ID",
+       "{{row.case_id}}"
+      ],
+      [
+       "Learner ID",
+       "{{row.learner_id}}"
+      ],
+      [
+       "Programme",
+       "{{row.programme_code}} {{row.programme_name}} ({{row.academy}})"
+      ],
+      [
+       "Learner status",
+       "{{row.learner_status}}"
+      ],
+      [
+       "Under 18",
+       "{{row.under18}}"
+      ],
+      [
+       "Date raised",
+       "{{row.raised_uk}}"
+      ],
+      [
+       "Raised by",
+       "{{row.raised_by_name}} {{row.raised_by_role}}"
+      ],
+      [
+       "Category",
+       "{{row.category}}"
+      ],
+      [
+       "Risk level",
+       "**{{row.risk_level}}**"
+      ],
+      [
+       "Case lead",
+       "{{row.dsl_name}}"
+      ],
+      [
+       "External referral",
+       "{{row.referral_text}}"
+      ],
+      [
+       "Status",
+       "{{row.status}}"
+      ],
+      [
+       "Days open / elapsed",
+       "{{row.days_elapsed}}"
+      ]
+     ]
+    },
+    {
+     "h1": "1. Status"
+    },
+    {
+     "p": "{{row.status_text}}"
+    },
+    {
+     "h1": "2. Actions taken"
+    },
+    {
+     "p": "{{row.actions_text}}"
+    },
+    {
+     "kv": [
+      [
+       "Review frequency",
+       "{{row.review_freq}}"
+      ],
+      [
+       "Employer informed",
+       "Only with the apprentice's consent or where the DSL judges it necessary to keep them safe"
+      ]
+     ]
+    },
+    {
+     "h1": "3. Progress review wellbeing checks"
+    },
+    {
+     "table": {
+      "sql": "SELECT review_number AS 'Review', strftime('%d/%m/%Y', review_date) AS Date, rag AS RAG, wellbeing_check AS 'Wellbeing check' FROM progress_reviews WHERE learner_id = '{{row.learner_id}}' ORDER BY review_number DESC LIMIT 4",
+      "caption": "Last four tripartite reviews (Aptiva) - context only"
+     }
+    },
+    {
+     "h1": "4. Information sharing"
+    },
+    {
+     "bullets": [
+      "Information shared on a need-to-know basis under the Safeguarding & Prevent Policy 2026/27.",
+      "Coaches receive only the actions they need to support the apprentice, not the case detail.",
+      "Retention: case records are kept for 6 years after the apprentice leaves, then securely destroyed."
+     ]
+    },
+    {
+     "signature": "{{row.dsl_assigned}}",
+     "date": "2026-11-03"
+    }
+   ]
+  }
+ },
+ {
+  "id": "dlv-x-feedback-followups",
+  "type": "series",
+  "site": "delivery",
+  "library": "Learner Files",
+  "folder": "Feedback Follow-ups/{{row.academy}}",
+  "sql": "SELECT f.response_id, f.learner_id, f.survey, f.response_date, strftime('%d/%m/%Y', f.response_date) AS response_uk, f.nps_score, f.coach_rating, f.workshop_rating, f.comment,\n l.first_name, l.last_name, l.academy, l.programme_code, p.programme_name, l.progress_rag, l.otj_hours_logged, l.otj_expected_to_date,\n ROUND(100.0*l.otj_hours_logged/NULLIF(l.otj_expected_to_date,0),1) AS otj_pct, e.employer_name, e.primary_contact,\n COALESCE(em.full_name, 'your coach') AS coach_name, CASE WHEN l.academy IN ('Leadership Academy','People Academy') THEN 'P013' ELSE 'P012' END AS dm, strftime('%d/%m/%Y', date(f.response_date, '+10 days')) AS letter_uk, date(f.response_date, '+10 days') AS letter_date,\n (SELECT COUNT(DISTINCT x.coach_id) FROM progress_reviews x WHERE x.learner_id = f.learner_id) AS coaches_seen,\n CASE f.comment\n   WHEN 'My manager does not give me time for off-the-job training.' THEN 'You told us that you are not getting time at work for your off-the-job training. That is a requirement of the apprenticeship, not a favour, and we will raise it with ' || e.primary_contact || ' at ' || e.employer_name || '.'\n   WHEN 'Workshops clash with my shifts and recordings are not the same.' THEN 'We know shift patterns make live workshops hard to attend, and that a recording is not the same as being in the room.'\n   WHEN 'Too many changes of coach.' THEN 'You told us there have been too many changes of coach. Our records show you have had reviews with ' || (SELECT COUNT(DISTINCT x.coach_id) FROM progress_reviews x WHERE x.learner_id = f.learner_id) || ' different coach(es), and we understand how disruptive that is.'\n   WHEN 'I have struggled with the workload and did not feel listened to.' THEN 'You told us you have struggled with the workload and did not feel listened to. I am sorry - that is not the experience we want for you.'\n   ELSE 'We are sorry the programme has not felt relevant to your day-to-day job - it should, and we want to put that right.' END AS heard,\n CASE f.comment\n   WHEN 'My manager does not give me time for off-the-job training.' THEN 'Your coach will hold a three-way call with your line manager within 10 working days to agree protected learning time, recorded in your training plan.'\n   WHEN 'Workshops clash with my shifts and recordings are not the same.' THEN 'We will offer you places on the evening repeat of each remaining workshop, and your coach will add a 30-minute catch-up after any workshop you have to miss.'\n   WHEN 'Too many changes of coach.' THEN 'Your current coach, ' || COALESCE(em.full_name, 'your coach') || ', will stay with you to the end of your programme unless you ask for a change, and your delivery manager will join your next review.'\n   WHEN 'I have struggled with the workload and did not feel listened to.' THEN 'Your coach will review your plan with you and agree a realistic schedule. You can also contact Learner Support for confidential wellbeing support.'\n   ELSE 'Your coach will review your workplace project with you and your employer so that it uses real tasks from your role, and check whether a different programme would suit you better.' END AS action,\n CASE WHEN l.progress_rag = 'Red' THEN 'Your off-the-job hours are currently behind plan (' || ROUND(100.0*l.otj_hours_logged/NULLIF(l.otj_expected_to_date,0),1) || '% of expected), so this follow-up is also part of your catch-up plan.' ELSE 'Your progress is currently rated ' || COALESCE(l.progress_rag, 'not yet rated') || '.' END AS progress_text\nFROM learner_feedback f JOIN learners l USING(learner_id) JOIN programmes p ON p.programme_code = l.programme_code\n JOIN employers e ON e.employer_id = l.employer_id LEFT JOIN employees em ON em.employee_id = l.coach_id\nWHERE f.nps_category = 'Detractor' AND f.response_date >= '2026-07-01' AND l.status IN ('Active','Break in learning','Gateway','EPA')\nORDER BY f.response_date, f.response_id",
+  "filename": "Feedback Follow-up - {{row.response_id}} {{row.first_name}} {{row.last_name}}",
+  "author": "{{row.dm}}",
+  "classification": "Confidential",
+  "category": "Letter",
+  "doc_type_label": "Learner Feedback Follow-up",
+  "tags": [
+   "learner voice",
+   "feedback",
+   "{{row.survey}}"
+  ],
+  "template": {
+   "type": "docx",
+   "title": "Your feedback — follow-up for {{row.first_name}} {{row.last_name}}",
+   "created": "{{row.letter_date}}",
+   "modified": "{{row.letter_date}}",
+   "version": "1.0",
+   "status": "Sent",
+   "doc_control": false,
+   "summary": "Follow-up to {{row.first_name}} {{row.last_name}} ({{row.programme_code}}, {{row.employer_name}}) after a {{row.survey}} NPS score of {{row.nps_score}}: '{{row.comment}}'",
+   "blocks": [
+    {
+     "kv": [
+      [
+       "Date",
+       "{{row.letter_uk}}"
+      ],
+      [
+       "To",
+       "{{row.first_name}} {{row.last_name}} ({{row.learner_id}})"
+      ],
+      [
+       "Programme",
+       "{{row.programme_code}} {{row.programme_name}}"
+      ],
+      [
+       "Employer",
+       "{{row.employer_name}}"
+      ],
+      [
+       "Survey",
+       "{{row.survey}}, {{row.response_uk}} (response {{row.response_id}})"
+      ]
+     ]
+    },
+    {
+     "p": "Dear {{row.first_name}},"
+    },
+    {
+     "p": "Thank you for completing our {{row.survey}}. You gave us a score of **{{row.nps_score}} out of 10**, rated your coach {{row.coach_rating}}/5 and our workshops {{row.workshop_rating}}/5, and you wrote: *\"{{row.comment}}\"*"
+    },
+    {
+     "p": "{{row.heard}}"
+    },
+    {
+     "h2": "What we will do"
+    },
+    {
+     "bullets": [
+      "{{row.action}}",
+      "{{row.progress_text}}",
+      "I will check in with you myself in four weeks to make sure things have improved."
+     ]
+    },
+    {
+     "h2": "Your recent reviews"
+    },
+    {
+     "table": {
+      "sql": "SELECT review_number AS 'Review', strftime('%d/%m/%Y', review_date) AS Date, rag AS RAG, otj_hours_to_date AS 'OTJ hrs', signed_status AS Signatures FROM progress_reviews WHERE learner_id = '{{row.learner_id}}' ORDER BY review_number DESC LIMIT 3",
+      "caption": "Your last three progress reviews"
+     }
+    },
+    {
+     "p": "If you would like to talk about any of this, reply to this letter or email learnersupport@delcorn.co.uk. If you are unhappy with our response you can make a formal complaint under our Complaints Policy."
+    },
+    {
+     "signature": "{{row.dm}}",
+     "date": "{{row.letter_date}}"
+    }
+   ]
+  }
+ },
+ {
+  "id": "fin-x-supplier-reviews",
+  "type": "series",
+  "site": "finance",
+  "library": "Procurement & Suppliers",
+  "folder": "Supplier Reviews/2026-27 Q2",
+  "sql": "SELECT s.*, strftime('%d/%m/%Y', s.contract_start) AS start_uk, strftime('%d/%m/%Y', s.contract_end) AS end_uk, o.full_name AS owner_name, o.job_title AS owner_title,\n CAST(julianday(s.contract_end) - julianday('2026-11-05') AS INT) AS days_to_end,\n CASE WHEN s.contract_end < '2026-11-05' THEN 'Expired - rolling' WHEN julianday(s.contract_end) - julianday('2026-11-05') <= 90 THEN 'Renew now' WHEN julianday(s.contract_end) - julianday('2026-11-05') <= 182 THEN 'Plan renewal' ELSE 'OK' END AS renewal_status,\n CASE s.dpa_in_place WHEN 1 THEN 'Yes' ELSE 'NO - obtain before further processing of personal data' END AS dpa_text,\n CASE s.supplier_id\n   WHEN 'SUP01' THEN (SELECT COUNT(*) FROM it_tickets WHERE category = 'Aptiva access / sync' AND opened >= '2026-08-01') || ' Aptiva access/sync tickets since 1 August 2026'\n   WHEN 'SUP05' THEN (SELECT COUNT(*) FROM it_tickets WHERE category IN ('Copilot access & licensing','Microsoft 365 / Outlook') AND opened >= '2026-08-01') || ' Microsoft 365 / Copilot tickets since 1 August 2026'\n   WHEN 'SUP06' THEN (SELECT COUNT(*) FROM epa_results WHERE epao = s.supplier_name AND epa_date >= '2025-08-01') || ' EPAs since 1 August 2025; ' || (SELECT ROUND(100.0*SUM(first_attempt)/COUNT(*),1) FROM epa_results WHERE epao = s.supplier_name AND epa_date >= '2025-08-01') || '% passed first time'\n   WHEN 'SUP07' THEN (SELECT COUNT(*) FROM epa_results WHERE epao = s.supplier_name AND epa_date >= '2025-08-01') || ' EPAs since 1 August 2025; ' || (SELECT ROUND(100.0*SUM(first_attempt)/COUNT(*),1) FROM epa_results WHERE epao = s.supplier_name AND epa_date >= '2025-08-01') || '% passed first time'\n   WHEN 'SUP08' THEN (SELECT COUNT(*) FROM learners WHERE programme_code IN ('DTS6','CM6') AND status IN ('Active','Break in learning','Gateway','EPA')) || ' degree apprentices in learning (DTS6 and CM6)'\n   WHEN 'SUP10' THEN (SELECT COUNT(*) FROM it_tickets WHERE category = 'Laptop hardware' AND opened >= '2026-08-01') || ' laptop hardware tickets since 1 August 2026'\n   WHEN 'SUP12' THEN 'BSL interpreting for ' || (SELECT COUNT(*) FROM learners WHERE als_support = 1 AND status = 'Active') || ' active apprentices with additional learning support (not all need BSL)'\n   ELSE 'No service-level data held in Delcorn systems; performance assessed by the contract owner' END AS usage_text,\n CASE s.supplier_id\n   WHEN 'SUP01' THEN 'Recurring sync failures after Aptiva releases. Request root-cause report and release notes 5 days before each update. Contract ends 31/07/2027 - start options appraisal by May 2027.'\n   WHEN 'SUP02' THEN 'Contract expired 31/03/2026 and is running on rolling terms. Two-year renewal quoted at £49,500 a year; the total exceeds £50,000 so CEO and CFO approval is needed.'\n   WHEN 'SUP03' THEN 'Stable. Month-end close performance acceptable; raise the purchase-order approval workflow change request.'\n   WHEN 'SUP04' THEN 'Ends 31/12/2026. Decision depends on the Meridian group HRIS review; request a 6-month extension as a fallback.'\n   WHEN 'SUP05' THEN 'Agreement expired 31/07/2026; new agreement including the Copilot add-on awaiting CEO and CFO approval. Licence true-up due before Wave 2.'\n   WHEN 'SUP06' THEN 'EPA booking lead times lengthened over the summer. Agree a 10-working-day booking standard and a monthly slot allocation.'\n   WHEN 'SUP07' THEN 'Good communication; results within the published timescales. No action.'\n   WHEN 'SUP08' THEN 'Invoice UW-AR-77120 overdue - resolve before January 2027 registrations. Otherwise strong partnership.'\n   WHEN 'SUP09' THEN 'Usage steady. Ends 31/03/2027 - start renewal by 01/01/2027.'\n   WHEN 'SUP10' THEN 'No data processing agreement on file. Obtain a DPA covering device wipe certificates before the next device return.'\n   WHEN 'SUP11' THEN 'Skills Summit overspend and late invoice BSE-4471. Three quotes required for 2027 events; contract ends 31/12/2026.'\n   ELSE 'Contract expired 30/04/2026. Obtain two quotes for BSL and accessibility audits; continue on purchase orders meanwhile.' END AS review_notes\nFROM suppliers s LEFT JOIN employees o ON o.employee_id = s.owner_id ORDER BY s.supplier_id",
+  "filename": "Supplier Review - {{row.supplier_name}} - Q2 2026-27",
+  "author": "{{row.owner_id}}",
+  "classification": "Confidential",
+  "category": "Review",
+  "doc_type_label": "Supplier Review Note",
+  "tags": [
+   "supplier",
+   "contract",
+   "{{row.category}}"
+  ],
+  "template": {
+   "type": "docx",
+   "title": "Supplier Review — {{row.supplier_name}} (Q2 2026/27)",
+   "created": "2026-11-02",
+   "modified": "2026-11-02",
+   "version": "1.0",
+   "status": "Final",
+   "doc_control": false,
+   "summary": "Quarterly supplier review note for {{row.supplier_name}} ({{row.category}}): annual spend £{{row.annual_spend_gbp|int}}, contract ends {{row.end_uk}} ({{row.renewal_status}}), risk {{row.risk_rating}}, DPA {{row.dpa_text}}.",
+   "blocks": [
+    {
+     "kv": [
+      [
+       "Supplier",
+       "{{row.supplier_name}} ({{row.supplier_id}})"
+      ],
+      [
+       "Category",
+       "{{row.category}}"
+      ],
+      [
+       "Contract owner",
+       "{{row.owner_name}}, {{row.owner_title}}"
+      ],
+      [
+       "Annual spend",
+       "£{{row.annual_spend_gbp|int}}"
+      ],
+      [
+       "Contract",
+       "{{row.start_uk}} to {{row.end_uk}}"
+      ],
+      [
+       "Days to contract end",
+       "{{row.days_to_end}}"
+      ],
+      [
+       "Renewal status",
+       "**{{row.renewal_status}}**"
+      ],
+      [
+       "Supplier risk rating",
+       "{{row.risk_rating}}"
+      ],
+      [
+       "Data processing agreement",
+       "{{row.dpa_text}}"
+      ]
+     ]
+    },
+    {
+     "h1": "1. Service and usage"
+    },
+    {
+     "p": "{{row.usage_text}}."
+    },
+    {
+     "h1": "2. Review notes"
+    },
+    {
+     "p": "{{row.review_notes}}"
+    },
+    {
+     "h1": "3. Procurement checks"
+    },
+    {
+     "bullets": [
+      "Renewal or re-tender must start at least 90 days before the contract end date (Procurement Policy, section 4).",
+      "Approval is based on the whole-contract value, not the annual value.",
+      "Any supplier processing personal data must have a DPA before go-live."
+     ]
+    },
+    {
+     "h1": "4. Other contracts in this category"
+    },
+    {
+     "table": {
+      "sql": "SELECT supplier_name AS Supplier, printf('£%,d', annual_spend_gbp) AS 'Annual spend', strftime('%d/%m/%Y', contract_end) AS 'Contract end', risk_rating AS Risk FROM suppliers WHERE category = '{{row.category}}' ORDER BY contract_end",
+      "caption": "Suppliers in the same category"
+     }
+    },
+    {
+     "p": "Reviewed by {{row.owner_name}} with {{person:P030}} (Management Accountant) on 2 November 2026."
+    }
+   ]
+  }
+ }
+]
